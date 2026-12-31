@@ -174,7 +174,7 @@ function populate(particles){
   let ox=500+cos(theta)*r,oy=390+sin(theta)*r*1.1;
   if(rand()<.28){const a=aries[floor(rand()*4)];ox=a[0]+180*(rand()-.5);oy=a[1]+164*(rand()-.5)}
   const duration=.235+.094*rand(),finish=min(.998,max(duration+.002,at+.057*(rand()-.5)));
-  ps.push({x,y,kind,leg,seg,f,h,spiral,ink,ox,oy,q,theta,finish,duration,
+  ps.push({x,y,kind,leg,seg,f,h,spiral,ink,ox,oy,q,theta,finish,duration,sample:(theta*37.87)%1,
    glyph:floor(unit(.44*q+.5*rand()+.12)*11.99),size:particles?3.25+5.25*rand()**1.8:17.6+rand()*3.4,
    bend:(rand()-.5)*1.18})
  }
@@ -308,6 +308,8 @@ function assemble(p,t,age,still){
 
  // Reuse the resolved fleece as a rigid layer. All joints and streaming points remain live.
  const cached=p>.966,items=cached?ps.moving:ps;
+ // Thin the moving layer on slower screens. The finished fleece retains every point.
+ const thin=dots&&!still?load:0, keep=1-.60*thin,legKeep=1-.3*thin,boost=1/sqrt(keep),legBoost=1/sqrt(legKeep);
  for(let i=0;i<items.length;i++){
   const q=items[i];
   if(q===null){
@@ -320,6 +322,7 @@ function assemble(p,t,age,still){
    }
    c.restore();continue
   }
+  if(thin>0&&q.sample>(q.kind===1?legKeep:keep)&&q.q<.988)continue;
   const s=unit(1+(p-q.finish)/q.duration);
   if(s<=0)continue;
   const e=smooth(s),rem=1-e;
@@ -364,7 +367,7 @@ function assemble(p,t,age,still){
   if(s>.88&&s<.98)color=q.kind===3?15:7;
   c.globalAlpha=opacity;
   if(dots){
-   const r=q.size*(.73+.34*e+.2*sin(q.theta+t*2));
+   const r=(q.kind===1?legBoost:boost)*q.size*(.73+.34*e+.2*sin(q.theta+t*2));
    point(x,y,r,color);
    if(!flow&&q.q>.984)point(x,y,r*1.65,q.kind===3?15:7)
   }else if(s<.48){
@@ -386,7 +389,7 @@ function assemble(p,t,age,still){
  }
  c.restore()
 }
-let progress=0,speed=0,wanted=false,run=0,drift=0,last=-1,raf=0,clock=0;
+let load=0,progress=0,speed=0,wanted=false,run=0,drift=0,last=-1,raf=0,clock=0;
 function paint(){
  const still=motion.matches,p=progress,t=still?0:clock;
  c.clearRect(-275,-342,1550,1490);
@@ -419,16 +422,23 @@ function tick(now){
  const delta=now-last,limit=progress>0?31:48;
  if(!still&&delta<limit-.6){raf=requestAnimationFrame(tick);return}
  last=now;
- const dt=min(.084,delta*.001);
+ // Use elapsed time for the reveal even when the renderer misses frames.
+ // Visibility changes reset last, so a background tab never skips the animation.
+ const dt=min(.55,delta*.001);
+ if(!still){
+  if(delta>68)load=min(1,load+.18);
+  else if(delta<45)load=max(0,load-.025);
+ }
  clock+=dt;
  const prev=progress;
  if(still){progress=+wanted;run=0;speed=0}
  else{
   const target=wanted?1/4.05:-1/2.35;
-  speed+=(target-speed)*(1-exp(-dt*14));
-  progress=unit(progress+dt*speed);
+  const change=(target-speed)*(1-exp(-dt*14));
+  progress=unit(progress+dt*target-change/14);
+  speed+=change;
   if(progress===1||progress===0)speed=0;
-  if(progress>.81){const step=dt*fade(.81,.99,progress);run+=step;drift+=step}
+  if(progress>.81){const step=min(dt,.22)*fade(.81,.99,progress);run+=step;drift+=step}
   if(progress===0)run=0
  }
  if(progress!==prev)updateText();
