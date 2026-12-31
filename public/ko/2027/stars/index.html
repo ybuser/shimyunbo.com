@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070e22">
+<title>2027 · 첫 별에 담은 마음</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff7e0;background:#050a19 radial-gradient(ellipse at 50% 40%,#202e54 0,#0c1731 46%,#050a19 90%) fixed;text-align:center;font-family:'AppleMyungjo','Nanum Myeongjo','Noto Serif KR','Batang',Georgia,serif;word-break:keep-all}
+#sky{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+main{min-height:100vh;min-height:100dvh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));touch-action:manipulation;cursor:pointer;--art:min(100vw,640px,63vh);--art:min(100vw,640px,63svh)}
+p,h1{margin:0}
+header{color:#f1d9ac;font-weight:500;letter-spacing:.21em;font-size:clamp(14px,3.8vw,18px)}
+header p:before,header p:after{display:inline-block;content:"";vertical-align:middle;width:28px;height:1px;background:linear-gradient(90deg,transparent,#d0a360);margin:0 13px}
+header p:after{transform:scaleX(-1)}
+.year{font:400 clamp(60px,10vh,100px)/1.08 'Times New Roman',serif;letter-spacing:.065em;margin:5px 0 0 .065em;color:#fff0cf;background:linear-gradient(#ffefcd 23%,#e0b56e 94%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-variant-numeric:lining-nums}
+#art{display:block;max-width:none;width:var(--art);height:calc(var(--art)*.8);margin:clamp(-6px,1vh,15px) 0;flex:none}
+h1{font-size:clamp(24px,6.9vw,37px);font-weight:600;letter-spacing:-.035em;line-height:1.4;text-shadow:0 2px 16px #131524}
+#letter{display:grid;justify-items:center;align-items:center;margin:clamp(10px,1.9vh,24px) 0;position:relative}
+#letter>*{grid-area:1/1}
+button{color:#ffe4b0;cursor:pointer;border:1px solid #dfb87b99;border-radius:99px;padding:14px 22px;background:#a7986f0e;font-weight:500;font-family:inherit;font-size:17px;line-height:1.35;letter-spacing:.03em;transition:opacity .35s;touch-action:manipulation}
+button:focus-visible{outline:2px solid white;outline-offset:4px}
+#open:before{content:'✦';margin-right:10px;font-size:20px;text-shadow:0 0 13px #f9bf67;color:#fff0cd}
+#letter p{opacity:0;transform:translateY(8px);font-size:clamp(17px,4.5vw,21px);line-height:1.78;color:#f7f1e5;letter-spacing:-.025em}
+.shown #letter p{transition:.9s ease .62s;opacity:1;transform:none}
+.shown #open{visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
+footer{color:#edce99;letter-spacing:.17em;font-size:17px;line-height:1.6;display:flex;align-items:center;flex-direction:column}
+#replay{visibility:hidden;opacity:0;color:#c7d1ea;border:0;background:none;font-size:14px;padding:10px 16px;margin-top:4px;min-height:42px}
+.shown #replay{visibility:visible;opacity:1;transition:opacity .5s ease 1.6s}
+.shown{cursor:auto}
+.shown #art{cursor:pointer}
+@media(max-height:735px){
+ main{--art:min(100vw,55vh);--art:min(100vw,55svh);padding-block:14px}
+ #art{margin:0}.year{font-size:58px}
+ #letter{margin:10px 0}#letter p{font-size:17px;line-height:1.55}
+ #replay{margin-top:0} h1{font-size:25px}
+}
+@media(max-height:600px){
+ main{--art:min(100vw,47vh);--art:min(100vw,47svh)}
+ header{font-size:14px}.year{font-size:44px}h1{font-size:22px}
+}
+@media(max-width:350px){#letter p{font-size:16px}header p:before,header p:after{width:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="별을 누르면 밤하늘에 붉은 양의 별자리가 펼쳐집니다. 심윤보 올림">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="2027 새해 복 많이 받으세요">
+<meta property="og:description" content="정미년, 붉은 양의 해에 새해 인사를 드립니다. 심윤보 올림">
+<meta property="og:url" content="https://shimyunbo.com/ko/2027/stars/">
+<meta property="og:image" content="https://shimyunbo.com/ko/2027/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 새해 복 많이 받으세요. 심윤보 올림">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+ <header><p>정미년 · 붉은 양의 해</p><div class="year">2027</div></header>
+ <canvas id="art" width="1000" height="800" role="img" aria-label="밤하늘을 뛰어오르는 붉은 양과 금빛 별자리"></canvas>
+ <h1>새해 복 많이 받으세요</h1>
+ <div id="letter">
+  <p aria-hidden="true">밤하늘에 별이 하나둘 켜지듯<br>반가운 소식이 자주 찾아오고,<br>늘 건강하고 평안하시길 기원합니다.</p>
+  <button type="button" id="open">별을 눌러 새해 인사 열기</button>
+ </div>
+ <footer>심윤보 올림<button type="button" id="replay">↻　다시 보기</button></footer>
+</main>
+<script>
+(()=>{
+'use strict'
+const $=s=>document.querySelector(s),art=$('#art'),sky=$('#sky'),main=$('main'),open=$('#open'),replay=$('#replay'),letter=$('#letter p')
+const tau=Math.PI*2,{sin,cos,pow,max,min}=Math,clamp=x=>min(1,max(x,0)),ease=x=>(x=clamp(x),x*x*(3-2*x))
+let seed=3757
+const rnd=()=>((seed=1664525*seed+1013904223>>>0)/4294967296)
+const motion=matchMedia('(prefers-reduced-motion:reduce)')
+const c=art.getContext('2d'),s=sky.getContext('2d')
+function star(g,x,y,r,col='#ffdf99'){
+ g.fillStyle=col;g.beginPath()
+ for(let j=0;j<8;j++){const a=j*tau/8,d=j%2?r*.17:r;g.lineTo(x+d*cos(a),y+1.22*d*sin(a))}
+ g.fill()
+}
+const dust=Array.from({length:260},()=>[rnd(),rnd(),rnd(),rnd()])
+function resize(){
+ const W=sky.width=innerWidth*1.5,H=sky.height=innerHeight*1.5
+ for(const [x,y,r,b] of dust){
+  s.globalAlpha=.23+b*.67
+  if(r>.94)star(s,x*W,y*H,2+b*3)
+  else{s.fillStyle='#d3e3ff';s.beginPath();s.arc(x*W,y*H,.35+r*1.3,0,tau);s.fill()}
+ }
+}
+resize();window.addEventListener('resize',resize)
+// Collect the changing wool, face and horn tones on a fixed character grid.
+const raster=document.createElement('canvas');raster.width=1000;raster.height=800
+const m=raster.getContext('2d')
+function fill(d,color){m.fillStyle=color;m.fill(new Path2D(d))}
+function line(d,color,w){m.strokeStyle=color;m.lineWidth=w;m.lineCap='round';m.stroke(new Path2D(d))}
+function shade(x1,y1,x2,y2,colors){
+ const g=m.createLinearGradient(x1,y1,x2,y2)
+ colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+}
+const red=shade(475,235,561,555,['#ffc19f','#ff6251','#ee263d','#960f37'])
+const gold=shade(650,116,625,343,['#fff3c2','#ffc775','#e25b44'])
+// Back pair of hooves
+fill('M375 415 Q327 453 314 534 L268 543 218 643 222 670 242 656 283 581 Q372 581 434 491Z','#c4263b')
+fill('M547 386 Q632 435 679 401 L734 384 797 445 792 464 718 424 Q656 479 582 486Z','#d43941')
+// Fleece and long diagonal line of the leap
+fill('M295 377 Q296 341 332 342 Q350 303 393 316 Q400 292 438 294 Q451 270 493 277 Q513 243 545 248 Q554 204 600 197 L688 273 Q683 313 654 337 Q670 372 632 397 Q627 438 593 435 Q571 469 523 465 Q502 489 463 483 Q434 507 412 491 Q384 531 342 503 Q303 507 291 463 Q267 457 267 417 Q259 385 295 377Z',red)
+fill('M309 370 Q218 335 189 417 Q246 445 309 370Z','#ff7164')
+fill('M310 392 Q287 464 211 491 Q186 495 163 540 L105 574 76 604 126 604 202 567 229 541 Q368 531 382 431Z',shade(267,430,303,536,['#ff6d53','#e02540','#9b1931']))
+fill('M562 356 Q625 387 713 325 L803 291 Q829 280 838 302 L907 364 912 389 887 387 808 337 Q720 427 609 449 Q570 451 533 432Z',shade(707,305,721,425,['#ff9569','#ff503d','#bd0d37']))
+// Locks of wool
+for(const [x,y,r] of [[324,400,41],[393,368,41],[472,340,43],[544,314,37],[586,358,27],[502,402,37],[423,433,33],[354,466,32]]){
+ m.beginPath();m.arc(x,y,r,3.2,6.6);m.lineWidth=11;m.strokeStyle='#ff988763';m.stroke()
+ m.beginPath();m.arc(x+4,y+7,r*.67,0,3);m.lineWidth=9;m.strokeStyle='#840b293f';m.stroke()
+}
+// Head, ears and curled horn
+fill('M607 203 Q654 134 734 203 Q754 214 780 258 L828 275 Q853 298 830 319 Q824 339 787 332 L726 318 Q684 329 644 282Z',shade(670,184,730,337,['#fff3bf','#ff9e71','#f73733','#d2182f']))
+fill('M690 208 Q733 144 788 172 Q750 217 690 208Z','#ffab7b')
+fill('M812 290 Q827 285 832 294 L821 301Z','#200e2d')
+fill('M528 224 Q433 140 414 211 Q467 247 528 224Z','#fc8869')
+const curl='M678 227 C647 82 457 113 508 250 C543 334 651 289 614 225 Q592 199 575 227'
+line(curl,'#761732',70);line(curl,gold,52);line(curl,'#fff0b3',10)
+fill('M652 240 Q652 186 681 188 L694 235Z','#ffc774')
+const pixels=m.getImageData(0,0,1000,800).data,flock=[]
+const glyphs='.:;+=x%#@'
+for(let y=104;y<694;y+=12)for(let x=63;x<933;x+=8){
+ const i=(y*1000+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2]
+ if(pixels[i+3]<124)continue
+ const l=clamp((r*.7+g*.30)/268+.38*(rnd()-.5))
+ flock.push({x,y,color:'rgb('+r+','+g+','+b+')',symbol:glyphs[Math.floor(l*8.99)],a:rnd()*tau,q:rnd()})
+}
+const points=[[85,599],[215,517],[339,429],[429,373],[551,325],[658,191],[758,251],[830,293],[718,364],[605,408],[815,322],[907,381]]
+const stars=Array.from({length:70},()=>[rnd()*tau,210+rnd()*165,2+rnd()*5,rnd()*6])
+const drawLine=(a,b,f)=>{
+ c.beginPath();c.moveTo(...a);c.lineTo(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);c.stroke()
+}
+let time=-1,prev=-100,opened=false
+function draw(now){
+ let t=motion.matches?0:now/1000
+ let since=time<0?10:(now-time)/1000
+ if(motion.matches)since=10
+ const q=clamp(since/1.42),jump=sin(Math.PI*q)**2
+ c.clearRect(0,0,1000,800)
+ const glow=c.createRadialGradient(524,353,0,524,353,415)
+ glow.addColorStop(0,'#fa475832');glow.addColorStop(1,'#8a456500')
+ c.fillStyle=glow;c.fillRect(0,0,1000,800)
+ c.save();c.translate(500,400);c.rotate(-.27)
+ c.strokeStyle='#e8b36d70';c.lineWidth=1.5
+ for(const r of [317,329]){
+  c.beginPath();c.ellipse(0,0,r*1.36,r,0,0,tau);c.stroke()
+ }
+ for(let i=0;i<72;i++){
+  let a=i*tau/72+.008*t,l=i%6?4:12
+  drawLine([447*cos(a),329*sin(a)],[(447+l)*cos(a),(329+l)*sin(a)],1)
+  if(!(i%12))star(c,432*cos(a),317*sin(a),11)
+ }
+ c.restore()
+ for(const [a,r,b,v] of stars){
+  c.globalAlpha=.6+.36*sin(t*1.3+v)
+  star(c,500+1.21*r*cos(a),400+.9*r*sin(a),b+4*jump,v>3?'#d3e8ff':'#ffd690')
+ }
+ c.globalAlpha=1
+ c.save();c.translate(-13*jump,8*sin(t*1.15)-54*jump)
+ c.font='bold 14px monospace';c.textBaseline='middle';c.textAlign='center'
+ for(const p of flock){
+  let j=jump*(.07+pow(p.q,6))*78
+  c.fillStyle=p.color;c.fillText(p.symbol,p.x+j*cos(p.a),p.y+j*sin(p.a)+2.4*sin(t*1.65+p.x*.013))
+ }
+ c.fillStyle='#1a1124';c.beginPath();c.ellipse(738,249,13,8,.04,0,tau);c.fill()
+ star(c,741,247,5,'#fff7d9')
+ if(opened){
+  c.lineWidth=2.1;c.strokeStyle='#ffe9ada6'
+  for(let i=1;i<points.length;i++){
+   const f=ease(since*9-.5-i)
+   if(f>0){drawLine(points[i-1],points[i],f);star(c,...points[i],f*(9+2*sin(t*1.8+i)),'#fff3c4')}
+  }
+ }
+ c.shadowColor='#ffb635';c.shadowBlur=20
+ star(c,585,234,(opened?21:36)+6*sin(t*2.1)+34*jump,'#fffcd5')
+ c.shadowBlur=0
+ c.restore()
+ if(!opened){
+  c.strokeStyle='#ffe5a2';c.lineWidth=1.7;c.globalAlpha=.56+.29*cos(t*2.1)
+  c.beginPath();c.arc(585,234+8*sin(t*1.15),49+5*sin(t*2.1),0,tau);c.stroke();c.globalAlpha=1
+ }
+}
+function tick(now){if(now-prev>40){draw(now);prev=now}if(!motion.matches)requestAnimationFrame(tick)}
+requestAnimationFrame(tick)
+main.addEventListener('click',e=>{
+ if(e.target===replay){
+  time=-1;opened=false;main.classList.remove('shown');if(motion.matches)draw(0);letter.setAttribute('aria-hidden','true')
+  open.removeAttribute('disabled');open.focus({preventScroll:true});return
+ }
+ if(opened&&e.target!==art)return
+ time=performance.now()
+ if(!opened){
+  opened=true;main.classList.add('shown');if(motion.matches)draw(0);letter.removeAttribute('aria-hidden');open.setAttribute('disabled','')
+  if(e.detail===0)replay.focus({preventScroll:true})
+ }
+})
+})()
+</script>
+</body>
+</html>

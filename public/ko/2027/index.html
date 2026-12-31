@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#380616">
+<title>2027 새해 복 많이 받으세요 | 심윤보 올림</title>
+<style>
+*{box-sizing:border-box}html{background:#2d0411;color:#fff4da}
+body{margin:0;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;text-align:center;word-break:keep-all;background:radial-gradient(ellipse at 50% 42%,#801f31 0,#520d20 46%,#24030f 100%);-webkit-text-size-adjust:100%}
+body,main{min-height:100vh;min-height:100svh}
+main{display:grid;place-items:center;position:relative;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid #ffe7a5;outline-offset:4px}
+.serif,h1,.year{font-family:"Times New Roman","Noto Serif CJK KR","Nanum Myeongjo","AppleMyungjo","Batang",serif}
+#open,#letter{grid-area:1/1;position:relative;width:min(100%,455px)}
+#open{display:flex;flex-direction:column;align-items:center;perspective:950px;z-index:2;padding:20px 0}
+#open .title{font-weight:500;font-size:clamp(25px,6.6vw,34px);letter-spacing:.04em;line-height:1.45}
+.year{font-size:clamp(72px,min(24vw,13vh),112px);letter-spacing:-.055em;line-height:1.04;color:#fad994;font-weight:400;font-variant-numeric:lining-nums}
+.rule{display:flex;align-items:center;justify-content:center;gap:13px;letter-spacing:.17em;font-size:15px;color:#f4d096;line-height:2}
+.rule:before,.rule:after{content:'';height:1px;width:37px;background:linear-gradient(90deg,transparent,#d5ab68)}
+.rule:after{transform:rotate(180deg)}
+#open .rule{margin:10px auto clamp(18px,3.3vh,38px)}
+#mail{width:min(calc(90vw - 22px),410px,44vh);height:min(calc(56.6vw - 14px),258px,27.7vh);position:relative;margin:clamp(36px,7vh,68px) 0 clamp(33px,6.3vh,60px);background:#ae7841;box-shadow:0 18px 36px #1c000bb0,0 2px 3px #27040a;border-radius:6px}
+#mail canvas,.fold,.insert,#seal{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;display:block}
+.insert{margin:auto;width:92%;height:92%;background:#4f0d1c;border:6px double #edcd87;border-radius:4px;display:grid;place-items:start center;padding-top:8%;font:italic 48px Georgia,serif;color:#f1d295}
+.fold{transform-origin:center top;filter:drop-shadow(0 4px 2px #65261165)}
+#seal{top:36%;left:50%;bottom:auto;right:auto;transform:translateX(-50%);height:auto;width:24%;filter:drop-shadow(0 5px 3px #59250780)}
+.hint{font-size:17px;letter-spacing:.025em;display:flex;align-items:center;gap:10px}
+.hint:before{content:"✦";color:#ffe4a6;animation:pulse 2s infinite}
+.from{font-size:17px;letter-spacing:.12em;color:#efd5b4;display:block;margin-top:19px}
+@keyframes pulse{50%{opacity:.5;transform:scale(.7)}}
+.opened #open{pointer-events:none;animation:fade .46s 1.16s both}
+.opened #open .intro,.opened #open .hint,.opened #open .from,.opened #seal{animation:fade .3s both}
+@keyframes fade{to{opacity:0}}
+.opened .fold{animation:lift .7s .18s ease-in-out forwards}
+@keyframes lift{49%{transform:rotateX(90deg)}50%{z-index:-1}100%{transform:rotateX(178deg);z-index:-1}}
+.opened .insert{animation:rise .68s .64s both}
+@keyframes rise{to{transform:translateY(-91%)}}
+#letter{visibility:hidden;opacity:0;perspective:1000px}
+.opened #letter{visibility:visible;opacity:1}
+.paper{border:1px solid #be8d59;padding:clamp(24px,4vh,44px) 12px;position:relative;background:radial-gradient(ellipse at 50% 38%,#681326,#380813 77%);box-shadow:0 14px 48px #1c000b70}
+.paper:before{content:"";position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:1px solid #ce995b7a;pointer-events:none}
+.opened .paper{animation:unfold 1.02s 1.17s cubic-bezier(.21,.65,.16,1) both;transform-origin:50% 24%}
+@keyframes unfold{0%{opacity:0;transform:translateY(10%) rotateX(54deg) scale(.75,.28)}35%{opacity:1}100%{opacity:1;transform:none}}
+.paper .year{font-size:clamp(48px,8vh,76px)}
+.paper .rule{font-size:14px;letter-spacing:.1em}
+#scene{display:block;margin:auto;width:100%;height:clamp(170px,31vh,306px);position:relative;overflow:hidden;cursor:pointer;touch-action:manipulation}
+#rose{position:absolute;left:-3%;width:65%;height:100%;top:0}
+#ram{position:absolute;width:40%;max-width:24vh;height:auto;bottom:6%;right:5%;overflow:visible}
+#soil{position:absolute;left:3%;width:94%;bottom:0;height:21%}
+#ram .front,#ram .back{transform-box:fill-box;transform-origin:top}
+#ram.run{animation:leap 1.55s ease-in-out both}
+#ram.run .front{animation:feet .5s 3}
+#ram.run .back{animation:feet .5s .24s 3}
+@keyframes feet{50%{transform:rotate(38deg)}}
+@keyframes leap{0%{transform:translate(118%,0)}18%{transform:translate(87%,-37%) rotate(-7deg)}35%{transform:translate(66%,0) rotate(6deg)}52%{transform:translate(44%,-29%) rotate(-6deg)}69%{transform:translate(26%,0) rotate(5deg)}86%{transform:translate(11%,-17%) rotate(-4deg)}100%{transform:none}}
+#ram.hop{animation:jump .76s ease-in-out}
+@keyframes jump{12%{transform:translateY(5%) scaleY(.92)}48%{transform:translate(-7%,-50%) rotate(-9deg)}83%{transform:translateY(4%) scaleY(.95)}}
+h1{font-size:clamp(23px,6.7vw,32px);font-weight:600;line-height:1.4;letter-spacing:-.04em;margin:8px 0 14px}
+.copy{font-size:clamp(16px,4.3vw,19px);line-height:1.78;margin:0;color:#fbe7d7;letter-spacing:-.036em}
+.sign{font-size:19px;letter-spacing:.13em;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:clamp(16px,3.4vh,32px)}
+.stamp{font:bold 14px/1 serif;border:1px solid #ff8f75;color:#ff8f75;padding:4px;border-radius:3px;transform:rotate(-6deg);letter-spacing:0}
+#reset{font-size:15px;color:#f3dcc6;min-height:46px;padding:0 12px;margin-top:4px}
+.spray{position:absolute;width:min(43vw,280px);top:-7px;left:-6px;opacity:.78;pointer-events:none}
+.spray.end{transform:rotate(180deg);top:auto;left:auto;right:-6px;bottom:-7px}
+#dust{pointer-events:none;position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%}
+.corner{width:35px;height:35px;position:absolute;left:4px;top:4px}
+.corner:nth-of-type(2){left:auto;right:4px;transform:scaleX(-1)}
+.corner:nth-of-type(3){top:auto;bottom:4px;transform:scaleY(-1)}
+.corner:nth-of-type(4){top:auto;left:auto;right:4px;bottom:4px;transform:rotate(180deg)}
+@media(max-height:670px){.paper{padding:18px 9px}.sign{margin-top:11px}.copy{line-height:1.56}h1{margin:4px 0 8px}#scene{height:29vh;min-height:150px}#open{padding:6px 0}.from{margin-top:13px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-delay:0s!important}}
+</style>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="봉투를 열면 장미가 피어나고 붉은 양이 새해 인사를 전합니다. 심윤보 올림">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="2027 새해 복 많이 받으세요">
+<meta property="og:description" content="정미년, 붉은 양의 해에 새해 인사를 드립니다. 심윤보 올림">
+<meta property="og:url" content="https://shimyunbo.com/ko/2027/">
+<meta property="og:image" content="https://shimyunbo.com/ko/2027/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 새해 복 많이 받으세요. 심윤보 올림">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="sprig" fill="none" stroke="#d6a259" stroke-width=".85">
+<path d="M0 173Q70 32 214 0M0 147Q75 23 196 0M16 142Q51 58 46 0M40 90Q54 39 111 0M70 73Q120 24 227 30M122 35Q156 10 179 5"/>
+<g id="leaf" fill="#d8a05e" stroke="none"><path d="M0 0Q-18-14-5-31Q5-20 0 0"/><path d="M1 0Q21-7 19-23Q4-21 1 0"/></g>
+<use href="#leaf" transform="translate(44 46) rotate(-14) scale(.81)"/><use href="#leaf" transform="translate(31 102) rotate(-26) scale(.75)"/>
+<use href="#leaf" transform="translate(108 46) rotate(95) scale(.87)"/><use href="#leaf" transform="translate(173 29) rotate(94) scale(.74)"/>
+<use href="#leaf" transform="translate(77 28) rotate(-20) scale(.7)"/>
+<g fill="#f6d389" stroke="none"><path id="spark" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10"/><use href="#spark" x="67" y="77"/><use href="#spark" x="227" y="30"/><use href="#spark" x="21" y="159"/></g>
+</g>
+<g id="corner" stroke="#dca96a" fill="none"><path d="M3 32V14Q14 14 14 3H32M7 26V19Q19 19 19 7H26"/><use href="#spark" fill="#f4ca80" transform="translate(6 6) scale(.5)"/></g>
+</defs></svg>
+<svg class="spray" viewBox="0 0 250 192" aria-hidden="true"><use href="#sprig"/></svg>
+<svg class="spray end" viewBox="0 0 250 192" aria-hidden="true"><use href="#sprig"/></svg>
+<canvas id="dust" aria-hidden="true"></canvas>
+<button id="open" aria-label="심윤보의 새해 편지 열기">
+<span class="intro"><span class="year">2027</span><span class="rule">정미년 · 붉은 양의 해</span>
+<span class="title serif">새해 첫 편지가 도착했습니다</span></span>
+<span id="mail" aria-hidden="true">
+<span class="insert">2027</span>
+<canvas id="env" width="800" height="504"></canvas>
+<canvas class="fold" width="800" height="504"></canvas>
+<svg id="seal" viewBox="0 0 100 100">
+<defs><radialGradient id="wax" cx=".33" cy=".17" r=".86"><stop stop-color="#e4543d"/><stop offset=".55" stop-color="#ab1f27"/><stop offset="1" stop-color="#680816"/></radialGradient></defs>
+<path d="M49 4C62 4 61 1 74 10S86 21 92 31S94 48 96 57S87 77 79 85S57 94 46 95S20 88 14 78S3 56 5 46S8 23 22 15S36 3 49 4" fill="url(#wax)" stroke="#7b101a" stroke-width="3"/>
+<circle cx="50" cy="50" r="37" fill="none" stroke="#ef7e60" stroke-width="2"/><circle cx="50" cy="51" r="34" fill="none" stroke="#6f0a1a" stroke-width="2"/>
+<g stroke="#ffd692" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M40 39C29 21 14 42 25 50C31 55 37 44 30 42M60 39C71 21 86 42 75 50C69 55 63 44 70 42M36 48Q28 53 33 59L39 57M64 48Q72 53 67 59L61 57M39 48Q33 37 43 38Q50 29 57 38Q67 37 61 48L57 63Q50 74 43 63ZM39 48Q44 52 50 47Q56 52 61 48M44 54L45 55M56 54L55 55M48 62L50 64L52 62M50 65V67"/></g></svg>
+</span>
+<span class="hint">봉투를 눌러 열어 주세요</span><span class="from serif">심윤보 올림</span></button>
+<section id="letter" aria-hidden="true">
+<div class="paper">
+<svg class="corner"><use href="#corner"/></svg><svg class="corner"><use href="#corner"/></svg><svg class="corner"><use href="#corner"/></svg><svg class="corner"><use href="#corner"/></svg>
+<div class="year">2027</div><div class="rule">정미년 · 붉은 양의 해</div>
+<button id="scene" aria-label="장미를 다시 피우고 붉은 양을 뛰게 하기">
+<svg viewBox="0 0 340 56" id="soil" preserveAspectRatio="none" aria-hidden="true"><path d="M2 40Q101 23 171 32T338 28M22 45Q120 35 211 41T314 40" fill="none" stroke="#cb925c" opacity=".65" stroke-dasharray="2 4"/><g fill="#eebf78"><use href="#spark" x="41" y="34"/><use href="#spark" x="156" y="28"/><use href="#spark" x="318" y="29"/></g></svg>
+<canvas id="rose"></canvas>
+<svg id="ram" viewBox="0 0 172 134" aria-hidden="true">
+<defs>
+<linearGradient id="red" x2=".2" y2="1"><stop stop-color="#ff7862"/><stop offset=".5" stop-color="#d73734"/><stop offset="1" stop-color="#8b1527"/></linearGradient>
+<pattern id="thread" width="24" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><g font-family="monospace" font-size="9" fill="#ffe0aa"><text x="0" y="8">o@%*</text><text x="3" y="17">c3$o</text></g></pattern>
+<path id="coat" d="M44 64Q35 48 56 42Q57 24 78 29Q93 14 107 29Q128 23 134 39Q155 43 149 61Q165 76 147 86Q146 105 125 101Q111 112 97 101Q82 112 73 99Q52 107 50 88Q32 79 44 64Z"/>
+</defs>
+<g stroke="#ed9b70" stroke-width="6" stroke-linecap="round" fill="none"><path class="front" d="M74 93L80 117H76M63 88L55 119H51"/><path class="back" d="M124 90L116 117H112M131 91L142 119H138"/></g>
+<path d="M139 55Q152 54 155 42Q174 60 145 69" fill="#f25d44"/>
+<use href="#coat" fill="url(#red)" stroke="#ff9576" stroke-width="1.4"/><use href="#coat" fill="url(#thread)" opacity=".62"/>
+<path d="M55 39Q43 25 31 44L11 64Q17 80 32 76L54 69L66 51Z" fill="#f6c68c"/>
+<path d="M21 44Q6 42 8 32Q22 29 32 38M51 45Q61 30 81 43Q73 57 54 52" fill="#d76a51" stroke="#fece90" stroke-width="2"/>
+<path d="M24 47Q11 42 22 33Q18 22 32 21Q40 8 50 20Q67 15 66 31Q77 40 65 49L48 42Q41 48 36 41Q32 48 24 47Z" fill="#f65141" stroke="#ff9f75" stroke-width="2"/>
+<path d="M47 49C36 29 67 21 69 43C71 64 48 63 51 47C53 40 61 42 59 49" fill="#96332b" stroke="#ffda8a" stroke-width="6" stroke-linecap="round"/>
+<circle cx="32" cy="54" r="3" fill="#3a1110"/><path fill="#5b151e" d="M10 63Q14 59 18 64L13 69Z"/>
+<path d="M19 72Q25 73 27 69" stroke="#5b151e" stroke-width="1.6" fill="none"/>
+<path d="M46 73Q63 71 69 55" fill="none" stroke="#d9b058" stroke-width="3"/><circle cx="51" cy="79" r="6" fill="#ffda87"/>
+</svg></button>
+<h1>새해 복 많이 받으세요</h1>
+<p class="copy">새해에는 몸과 마음이 늘 건강하시고<br>소중한 분들과 함께 웃는 날이<br>더욱 많으시기를 바랍니다.</p>
+<div class="sign serif">심윤보 올림 <span class="stamp" aria-hidden="true">福</span></div>
+</div><button id="reset">↻　편지 다시 보기</button></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), openBtn=$('#open'), letter=$('#letter'), scene=$('#scene'), ram=$('#ram')
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+// Set individual characters inside the four folded faces.
+function face(ctx,points,colors,alphabet,dir){
+ ctx.save();ctx.beginPath();points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.clip()
+ let grad=ctx.createLinearGradient(0,0,0,420);grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,800,504)
+ ctx.font='bold 15px monospace'
+ for(let y=6;y<520;y+=14)for(let x=-3;x<810;x+=9){
+  const v=Math.random();ctx.fillStyle=v<.55?'#a9612e55':'#fff8dbbd'
+  ctx.fillText(alphabet[(Math.floor((x+dir*y)/21)+Math.floor(v*3)+1000)%alphabet.length],x,y)
+ }
+ ctx.strokeStyle='#ab743d';ctx.lineWidth=3;ctx.stroke();ctx.restore()
+}
+const base=$('#env').getContext('2d'),flap=$('.fold').getContext('2d')
+face(base,[[0,0],[420,317],[0,504]],['#eac282','#ffefc5'],'/i+.01',1)
+face(base,[[800,0],[380,317],[800,504]],['#eac282','#ffefc5'],'i+0.*1',-1)
+face(base,[[0,504],[375,231],[425,231],[800,504]],['#ce994f','#fce7b9'],':;oi1+7',1)
+face(flap,[[0,0],[800,0],[420,312],[380,312]],['#fff1c9','#e8bc73'],'/7*+:.',-1)
+flap.strokeStyle='#bf8447';flap.lineWidth=2;flap.setLineDash([7,5]);flap.beginPath();flap.moveTo(23,0);flap.lineTo(400,292);flap.lineTo(777,0);flap.stroke()
+let timer,fly,opened=false
+function play(){
+ ram.classList.remove('run','hop');void ram.getBoundingClientRect()
+ ram.classList.add('run');bloom()
+}
+openBtn.onclick=e=>{
+ const keyOpened=e.detail===0;
+ if(opened)return
+ opened=true;document.body.classList.add('opened');openBtn.tabIndex=-1
+ letter.setAttribute('aria-hidden','false');ram.style.visibility='hidden'
+ timer=setTimeout(()=>{openBtn.style.display='none';if(keyOpened)scene.focus({preventScroll:true});ram.style.visibility='';play()},reduce?0:1620)
+}
+$('#reset').onclick=()=>{
+ clearTimeout(timer);opened=false;letter.setAttribute('aria-hidden','true');openBtn.style.display='';openBtn.tabIndex=0
+ document.body.classList.remove('opened');openBtn.focus({preventScroll:true});window.scrollTo(0,0)
+}
+scene.onclick=()=>{ram.classList.remove('run','hop');void ram.getBoundingClientRect();ram.classList.add('hop');bloom()}
+function dust(){
+ let c=$('#dust'),a=c.getContext('2d');c.width=c.clientWidth*2;c.height=c.clientHeight*2;a.scale(2,2)
+ for(let i=0;i<115;i++){
+ let x=Math.random()*c.clientWidth,y=Math.random()*c.clientHeight
+ a.fillStyle='#ffdc90';a.globalAlpha=.16+Math.random()*.5;a.font=(6+Math.random()*10)+'px monospace'
+ a.fillText(i%7===0?'+':'.',x,y)
+ }}
+dust();window.addEventListener('resize',dust)
+
+const c=$('#rose'),ctx=c.getContext('2d'),{sin,cos,PI,random,abs,pow}=Math
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x))
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let w,h,S,d,g,cols,depth,ids,atlas
+// 글자별 색상과 밝기를 미리 렌더링
+const chars='.:;i+txX%#@',colors=['#650f35','#931341','#c11850','#e51c60','#fc3277','#ff5994','#ff84b1','#ffb2cf','#ffe2ef','#073023','#0e513b','#137653','#1e9468','#31b581','#52d79c','#87edbf','#a5ffda','#d0ffec']
+function resize(){
+ w=c.clientWidth;h=c.clientHeight;S=Math.min(w/3.42,h/3.86);d=Math.min(devicePixelRatio,2)
+ c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0)
+ g=Math.max(2.8,S/24);cols=Math.ceil(w/(g*.63));depth=new Float32Array(cols*Math.ceil(h/(g*.84)));ids=new Int32Array(depth.length)
+ atlas=document.createElement('canvas');atlas.width=32*chars.length;atlas.height=32*colors.length
+ let a=atlas.getContext('2d');a.font='bold 26px monospace';a.textAlign='center';a.textBaseline='middle'
+ colors.forEach((color,i)=>{a.fillStyle=color;[...chars].forEach((ch,j)=>a.fillText(ch,j*32+16,i*32+16))})
+}
+window.addEventListener('resize',()=>{resize();if(reduced&&opened)bloom()});resize()
+// 꽃잎 표면을 나선으로 배치하고 봉오리와 개화 상태의 좌표를 저장
+const points=[]
+function add(x,y,z,light,green=false,bx=x,by=y,bz=z,delay=0){
+ points.push({x,y,z,light,green,bx,by,bz,delay,n:random(),m:random(),dx:0,dy:0})
+}
+for(let i=0;i<18;i++){
+ const k=(i+1)/18,A=i*2.4, count=400+1200*k
+ for(let j=0;j<count;j++){
+  let u=random()*2-1,v=random(),edge=u*u,t=v*(1-.23*edge),a=A+u*(1.28-.55*k)+.48*t
+  let fold=sin(6*u+i)*.035+sin(12*u+i)*.014
+  let r=(.06+1.42*k)*(.68*sin(t*1.87)+.42*pow(t,5))*(1-.14*edge)+.09*u*t+fold*t
+  let y=(1.14-.28*k)*sin(t*1.68)-.23*k*pow(t,5)+fold*t+.14*u*t-.12*edge*t
+  let br=(.08+.36*k)*sin(t*2.63),by=t*(1.45-.22*k)
+  let light=.015+.21*v*v+.68*pow(v,8)+.07*sin(a*2+i)+.09*u+.12*random()
+  add(r*cos(a),y,r*sin(a),light,false,br*cos(a),by,br*sin(a),.42*(1-k))
+ }
+}
+const stem=t=>-.13*sin(t*4.7)
+for(let i=0;i<1200;i++){
+ let t=random(),a=random()*2*PI,r=.045+.14*pow(1-t,24)
+ add(stem(t)+r*cos(a),.09-2.22*t,r*sin(a),.38+.25*cos(a+2)+.15*random(),true)
+}
+for(let [base,side,len,z] of [[.42,1,1.18,.25],[.65,-1,1.16,-.14],[.8,1,.72,.58]]){
+ for(let j=0;j<4800;j++){
+ let v=random(),u=random()*2-1,b=sin(PI*v),width=b*(.21+.014*sin(81*v))*u
+ add(stem(base)+side*len*v,.09-2.22*base+len*(.34*b+.19*v)+width*.7-.09*abs(u)*b,z*v+width,.22+.33*b+.2*u+(abs(u)<.055?.34:0)+.1*random(),true)
+ }}
+let start=0,angle=.21,turn=.21,tilt=.6,px=-999,py=0,last=0,force=0,down=false
+function bloom(){
+ resize();start=performance.now()-(reduced?6000:0);angle=turn=.21
+ cancelAnimationFrame(fly);fly=requestAnimationFrame(frame)
+}
+c.onpointermove=c.onpointerdown=e=>{
+ let box=c.getBoundingClientRect();px=e.clientX-box.left;py=e.clientY-box.top;force=1
+}
+function glyph(x,y,l,green,n){
+ let row=Math.floor(clamp(l)*8.99)+(green?9:0),col=Math.floor(clamp(.07+.82*l+.27*(n-.3))*10.99)
+ ctx.drawImage(atlas,col*32,row*32,32,32,x-g*.6,y-g*.6,g*1.42,g*1.42)
+}
+function frame(now){
+ if(!opened)return
+ if(!reduced||now-start<6000)fly=requestAnimationFrame(frame)
+ if(now-last<45)return
+ let dt=Math.min(.07,(now-last)/1000);last=now
+ let t=(now-start)/740
+ if(!reduced)turn+=dt*.11
+ angle+=(turn-angle)*(1-Math.exp(-dt*10))
+ if(!down)force*=Math.exp(-dt*5)
+ let C=cos(angle),D=sin(angle),B=sin(tilt),F=cos(tilt),cx=w*.5,cy=h*.5-.11*S
+ ctx.clearRect(0,0,w,h);depth.fill(-100);ids.fill(-1)
+ // 화면의 각 문자 칸마다 카메라에 가장 가까운 점만 남긴다
+ for(let i=0;i<points.length;i++){
+  let p=points[i];p.dx*=.83;p.dy*=.83;let b=ease((t-.45)/2.2-p.delay),f=.12*(1-ease((t-.34*p.m)/.7))
+  let x=p.bx+(p.x-p.bx)*b,y=p.by+(p.y-p.by)*b,z=p.bz+(p.z-p.bz)*b
+  let X=x*C-z*D,Z=x*D+z*C,Y=y*F-Z*B
+  let sx=cx+S*(X+f*(p.n-.5)*4),sy=cy-S*(Y+f*(p.m-.5)*5)
+  let ix=Math.floor(sx/(g*.63)),iy=Math.floor(sy/(g*.84)),q=iy*cols+ix,dist=Z*F+y*B
+  if(ix>=0&&ix<cols&&iy>=0&&dist>depth[q]){depth[q]=dist;ids[q]=i}
+ }
+ let R=Math.max(48,S*.45)
+ for(let q=0;q<ids.length;q++){
+  if(ids[q]<0)continue
+  let p=points[ids[q]],x=(q%cols+.5)*g*.63,y=(Math.floor(q/cols)+.5)*g*.84
+  let a=x-px,b=y-py,r=Math.sqrt(a*a+b*b)+.1,push=force*pow(clamp(1-r/R),2)
+  p.dx+=push*(a/r+p.n-.5)*R*.43;p.dy+=push*(b/r+p.m-.5)*R*.43
+  let light=p.light+.04*depth[q]+push+.05*(p.n-.5)
+  glyph(x+p.dx,y+p.dy,light,p.green,p.m)
+ }
+ drawDust(reduced?0:t,cx,cy)
+}
+function drawDust(t,x,y){
+ for(let i=0;i<55;i++){
+ let p=points[i],a=i*2.4+t*.08,r=.94+p.n*1.07
+ ctx.globalAlpha=.2+.18*sin(i+t*1.4)
+ glyph(x+S*r*cos(a),y+S*(r*.76*sin(a)-.57),p.m,false,p.n)
+ }ctx.globalAlpha=1
+}
+</script></body></html>

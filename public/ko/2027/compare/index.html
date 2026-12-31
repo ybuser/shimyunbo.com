@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>2027 연하장 세 가지 시안</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17181c;color:white;display:flex;flex-direction:column;align-items:center;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);font:16px system-ui,sans-serif}
+nav{width:100%;max-width:550px;display:flex;gap:4px;padding:7px 5px}
+a{flex:1;text-decoration:none;color:#dcdcdf;text-align:center;font-weight:600;border-radius:8px;padding:12px 0;white-space:nowrap;font-size:clamp(14px,4vw,17px)}
+a[aria-current]{background:#fff3e1;color:#331421}
+iframe{display:block;flex:1;width:min(100%,470px);min-height:0;border:0}
+</style></head><body>
+<nav aria-label="연하장 시안">
+<a href="/ko/2027/" aria-current="true">A · 편지</a>
+<a href="/ko/2027/sunrise/">B · 해돋이</a>
+<a href="/ko/2027/stars/">C · 별자리</a>
+</nav>
+<iframe title="연하장 미리보기" src="/ko/2027/"></iframe>
+<script>
+const frame=document.querySelector('iframe'),tabs=document.querySelectorAll('a')
+tabs.forEach(tab=>tab.addEventListener('click',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ tabs.forEach(link=>link.removeAttribute('aria-current'))
+ tab.setAttribute('aria-current','true')
+ frame.contentWindow.location.replace(tab.href)
+}))
+</script></body></html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7efde">
+<title>2027 첫 해돋이 · 심윤보가 드리는 새해 인사</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;color:#2e3029;background:#f7efde}
+body{font-family:"Iowan Old Style","AppleMyungjo","Nanum Myeongjo","Noto Serif CJK KR","Batang",serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{height:100vh;height:100svh;min-height:610px;display:grid;grid-template-rows:minmax(92px,16fr) minmax(298px,55fr) minmax(195px,29fr);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 27%,#fff9e9 0%,#f8efdf 55%,#f2e8d5 100%)}
+main:after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;opacity:.17;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.9'/%3E%3C/svg%3E")}
+header{align-self:end;position:relative;z-index:1}
+.year{font:500 clamp(48px,7.5vh,80px)/1 Georgia,'Times New Roman',serif;letter-spacing:.035em;font-variant-numeric:lining-nums;position:relative;display:inline-block}
+.seal{display:inline-grid;position:absolute;top:10%;left:calc(100% + 6px);place-items:center;padding:3px;border:1px solid #b53a25;outline:1px solid #b53a25;outline-offset:1px;border-radius:2px;color:#a33521;font-size:clamp(12px,1.8vh,16px);line-height:1.04;transform:rotate(3deg)}
+h1{font-weight:600;font-size:clamp(15px,2vh,20px);letter-spacing:.13em;margin:10px 0 0;color:#8a3020}
+button{appearance:none;touch-action:manipulation;border:0;padding:0;cursor:pointer;background:none;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #af3924;outline-offset:-3px}
+#sky{position:relative;width:100%;height:100%;display:block}
+canvas{display:block;height:100%;width:100%;position:absolute;top:0;left:0;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 96%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 96%,transparent)}
+#ram{position:absolute;left:0;top:0;overflow:visible;will-change:transform;pointer-events:none}
+#message{align-self:stretch;position:relative;display:grid;place-items:start center}
+#invitation,#letter{grid-area:1/1;transition:opacity .45s,transform .6s;max-width:100%;padding:0 12px}
+#invitation{padding-top:clamp(10px,2vh,28px)}
+h2,.call{font-size:clamp(24px,min(6.6vw,3.5vh),38px);letter-spacing:-.05em;line-height:1.35;font-weight:650;margin:0}
+.hint{display:inline-flex;gap:9px;align-items:center;color:#963320;font-weight:600;font-size:clamp(16px,2vh,20px);margin-top:13px;min-height:48px}
+.hint svg{width:26px;height:26px;animation:beckon 2.2s ease-in-out infinite}
+@keyframes beckon{50%{transform:translateY(-4px)}}
+#letter{opacity:0;visibility:hidden;transform:translateY(10px)}
+.open #invitation{opacity:0;pointer-events:none;transform:translateY(10px)}
+.open #letter{opacity:1;visibility:visible;transform:none;transition-delay:.45s}
+#letter p{font-size:clamp(16px,min(4.25vw,2.2vh),22px);line-height:1.65;letter-spacing:-.025em;margin:clamp(8px,1.45vh,18px) 0}
+.signature{font-size:clamp(16px,2vh,20px);letter-spacing:.12em;font-weight:600;color:#86311e}
+#again{font:14px system-ui,sans-serif;color:#665943;min-height:44px;min-width:115px;margin-top:4px}
+@media(max-height:680px){#letter p{margin:6px 0;line-height:1.55}#again{margin-top:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="붉은 해를 눌러 새해 첫 해돋이를 함께 맞아 주세요. 심윤보 올림">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="2027 새해 복 많이 받으세요">
+<meta property="og:description" content="정미년, 붉은 양의 해에 새해 인사를 드립니다. 심윤보 올림">
+<meta property="og:url" content="https://shimyunbo.com/ko/2027/sunrise/">
+<meta property="og:image" content="https://shimyunbo.com/ko/2027/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 새해 복 많이 받으세요. 심윤보 올림">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<header><div class="year">2027<span class="seal" aria-hidden="true">丁<br>未</span></div><h1>정미년 · 붉은 양의 해</h1></header>
+<button id="sky" type="button" aria-label="붉은 해를 눌러 새해 인사 열기" aria-controls="letter" aria-expanded="false">
+<canvas aria-hidden="true"></canvas>
+<svg id="ram" aria-hidden="true" viewBox="0 0 120 94">
+<defs>
+ <pattern id="wool" patternUnits="userSpaceOnUse" width="17" height="13" patternTransform="rotate(-10)"><text x="0" y="6" fill="#ffdec2" opacity=".5" font-size="7" font-family="monospace">o3*</text><text x="4" y="12" fill="#ffdec2" opacity=".36" font-size="6" font-family="monospace">c@o</text></pattern>
+ <path id="fleece" d="M20 61C11 57 11 48 15 44C12 35 20 29 25 29Q30 19 41 23Q46 16 57 21Q64 15 72 19Q80 11 89 21L95 39Q96 48 84 55Q86 66 72 66Q65 73 56 68Q48 75 39 69Q25 73 20 61Z"/>
+</defs>
+<g id="legs" stroke-width="5" stroke-linecap="round" fill="none" stroke-linejoin="round">
+ <path stroke="#753427" d="M36 56L41 71 38 87 42 88"/><path stroke="#753427" d="M69 57L68 74 68 87 71 88"/>
+ <path stroke="#a32b1b" d="M28 57L24 72 26 87 30 88"/><path stroke="#a32b1b" d="M79 56L78 70 81 87 85 88"/>
+</g>
+<path fill="#a62a18" d="M22 41Q7 44 5 28Q16 30 22 41"/>
+<use href="#fleece" fill="#c63720"/><use href="#fleece" fill="url(#wool)"/>
+<g id="face">
+ <path fill="#973022" d="M83 22Q99 12 107 26L116 42Q114 51 103 48L82 39Z"/>
+ <path fill="#d53c23" d="M88 17Q93 7 102 15Q111 13 109 25L100 24 92 30Z"/>
+ <path fill="#ffe5bc" stroke="#9b321e" stroke-width="2.5" d="M103 24C103 2 70 3 70 23S98 43 96 26Q94 17 86 20Q81 22 87 30Q78 27 81 19Q91 11 103 24Z"/>
+ <path fill="#f7d7ac" d="M105 40L116 42Q113 50 104 48Z"/>
+ <circle cx="103" cy="31" r="2.7" fill="#251b17"/><circle cx="103.6" cy="30.3" r=".8" fill="white"/>
+</g>
+</svg>
+</button>
+<section id="message">
+<button type="button" id="invitation"><span class="call">새해 첫 해돋이</span><br>
+<span class="hint"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M2 23H30M8 27H24M7 23a9 9 0 0 1 18 0M16 5v5M4 11l4 4m20-4-4 4M2 18l2 1m26-1-2 1"/></svg>붉은 해를 눌러 보세요</span><span class="signature" style="display:block;margin-top:12px">심윤보 올림</span></button>
+<div id="letter" aria-live="polite"><h2>새해 복 많이 받으세요</h2><p>아침마다 반가운 소식이 찾아오고<br>온 가족이 두루 건강하시길 기원합니다.</p><div class="signature">심윤보 올림</div><button id="again" type="button">↺ 다시 보기</button></div>
+</section>
+</main>
+<script>
+(() => {
+const $=s=>document.querySelector(s),stage=$('#sky'),c=$('canvas'),ctx=c.getContext('2d'),ram=$('#ram'),pi=Math.PI,{sin,cos,abs,max,min}=Math;
+let W,H,S,D,seed=43,land,disc,opened=false,clock=0,clicked=0,raf=0,last=-99,flashes=[];
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rng=()=>((seed=seed*16807%2147483647)/2147483647);
+const clamp=t=>max(0,min(1,t)),ease=t=>(t=clamp(t),t*t*(3-2*t));
+function layer(w,h){
+ const b=document.createElement('canvas'); b.width=Math.ceil(w*D*S);b.height=Math.ceil(h*D*S);
+ const a=b.getContext('2d');a.scale(D*S,D*S);return a;
+}
+function sun(){
+ const a=layer(220,220);a.translate(110,110);
+ a.beginPath();a.arc(0,0,102,0,pi*2);a.clip();
+ let grad=a.createLinearGradient(0,-102,0,98);
+ grad.addColorStop(0,'#b82814');grad.addColorStop(.5,'#e7471d');grad.addColorStop(1,'#f79949');
+ a.globalAlpha=.78;a.fillStyle=grad;a.fillRect(-110,-110,220,220)
+ a.font='bold 8.3px monospace';a.textAlign='center';
+ for(let y=-104;y<111;y+=7.2){
+  let row=0;
+  for(let x=-103;x<108;x+=4.8,row++){
+   const symbols='**88+@%%#o::.)';const r=rng();
+   a.fillStyle=r>.82?'#ffe7ae':r>.58?'#ffaf59':'#a92112';
+   a.globalAlpha=.42+rng()*.55;
+   a.fillText(y<0&&row%13<4?'2027'[row%13]:symbols[Math.floor(rng()*symbols.length)],x,y)
+  }
+ }
+ return a.canvas
+}
+function ridge(x){return 260+14*sin(.009*x+.5)+12*cos(.013*x-1)+7*sin(x*.035)}
+function scenery(){
+ seed=1729;const a=layer(W/S,350),L=W/(2*S)+8;a.translate(W/(2*S),0);
+ function pine(x,y,q){
+  a.save();a.translate(x,y);a.scale(q,q);a.rotate(.25*sin(x));a.fillStyle='#243932';
+  a.beginPath();a.moveTo(-1.6,1);a.lineTo(.2,-25);a.lineTo(1.1,1);a.fill();
+  for(let i=0;i<12;i++){
+   const u=i/12,t=u*18-25,w=(i%2===0?-1:1)*(2+u*8)*(.65+.6*rng());
+   a.beginPath();a.moveTo(0,t);a.lineTo(w,t-3);a.lineTo(.2,t+1);a.fill();
+   for(let j=0;j<12;j++){let b=rng();a.fillRect(w*b,t-4*b-rng()*2,.8,2*rng()+1)}
+  }
+  a.restore()
+ }
+ for(let k=0;k<5;k++){
+  let points=[],tone=['#ccb191','#ab9580','#827d6c','#4b6053','#1e3833'][k],drift=0;
+  for(let i=-L;i<L;i+=.95){
+   let f=i*(1+.08*k),n=sin(f*.028+1.53*k)+.38*sin(f*.083+k)+.25*cos(f*.14+2*k)+.11*sin(f*.31);
+   drift=.88*drift+(rng()-.5)*2;
+   let y=k===4?ridge(i)+drift*.42:167+k*25+n*10+drift*1.2-34*min(1,abs(f)/156)+10*cos(f*.046+k*3);
+   points.push([i,y])
+  }
+  a.beginPath();a.moveTo(-L,350);for(const p of points)a.lineTo(...p);a.lineTo(L,350);a.closePath();
+  let base=165+k*25;let g=a.createLinearGradient(0,base-15,0,base+32);
+  g.addColorStop(0,tone);g.addColorStop(1,k===4?'#49514a':'#f7eedc');
+  a.fillStyle=g;a.globalAlpha=.68+k*.08;a.fill();
+  a.save();a.clip();a.font='6px monospace';a.fillStyle='#fff8dc';
+  for(let i=0;i<points.length;i+=4){
+    let [x,y]=points[i];
+    for(let j=0;j<12;j++){a.globalAlpha=rng()*.34;a.fillText('#/+:=*.,'[Math.floor(rng()*8)],x,y+j*5)}
+  }a.restore();
+  if(k>=3){
+   for(let i=0;i<points.length;i+=2){
+    let [x,y]=points[i];if(k===4&&abs(x)<139)continue;
+    a.globalAlpha=k===4?.97:.48;
+    pine(x,y+1,(k===4?.45:.1)*(.5+rng()*1.6))
+   }
+  }
+ }
+ a.globalAlpha=1;a.globalCompositeOperation='destination-in';
+ let mist=a.createLinearGradient(0,275,0,343);mist.addColorStop(0,'black');mist.addColorStop(.48,'rgba(0,0,0,.53)');mist.addColorStop(1,'transparent');
+ a.fillStyle=mist;a.fillRect(-L,0,L*2,350);return a.canvas
+}
+function resize(){
+ W=stage.clientWidth;H=stage.clientHeight;D=min(2.5,devicePixelRatio||1);S=min(H/350,W/310);
+ c.width=W*D;c.height=H*D;land=scenery();disc=sun();request()
+}
+function cranes(t,p){
+ for(let i=0;i<3;i++){
+  ctx.save();let u=1-i*.21;
+  ctx.translate(-115+i*35+sin(t*.48+i)*4+p*128,88-i*16-28*p+3*cos(t+i));ctx.scale(u,u);
+  ctx.rotate(-.21);let q=sin(t*2+i*.8)*7;
+  ctx.fillStyle='#2b3730';ctx.beginPath();ctx.moveTo(-18,2);ctx.quadraticCurveTo(-6,4,2,2);ctx.lineTo(20,-1);ctx.lineTo(12,-2);ctx.lineTo(4,-1);ctx.quadraticCurveTo(-9,-6,-16,-13+q);ctx.lineTo(-12,-5+q*.5);ctx.lineTo(-5,-1);ctx.lineTo(-20,1);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-4,0);ctx.quadraticCurveTo(2,-13+q,14,-15+q);ctx.lineTo(6,-9+q);ctx.lineTo(9,-9+q);ctx.lineTo(1,1);ctx.fill();ctx.restore()
+ }
+}
+function draw(now){
+ raf=0;if(!red&&now-last<32){request();return}last=now;
+ let t=red?0:now/1000,elapsed=red?8:(now-clicked)/1000;
+ let p=opened?ease(elapsed/2.8):0,y=178-57*p+sin(t*1.7)*1.35;
+ ctx.setTransform(D*S,0,0,D*S,W*D/2,(H-350*S)*D/2);
+ ctx.clearRect(-W/S,-H/S,W/S*2,H/S*3);
+ let glow=ctx.createRadialGradient(0,y,80,0,y,220);glow.addColorStop(0,'rgba(255,174,68,'+(.13+p*.24)+')');glow.addColorStop(1,'rgba(255,169,86,0)');
+ ctx.save();ctx.fillStyle=glow;ctx.globalAlpha=.7;ctx.fillRect(-230,y-230,460,460);ctx.restore();
+ ctx.drawImage(disc,-110,y-110,220,220);
+ ctx.save();ctx.fillStyle='#fef3d9';ctx.globalAlpha=.68;
+ for(let i=0;i<8;i++){
+  let v=sin(i*3.6+t*.25)*13+(i%2?-1:1)*(90+i*9);
+  ctx.beginPath();ctx.ellipse(v,126+sin(i*8)*27,25+i*6,.7+i%3*.62,-.022,0,pi*2);ctx.fill()
+ }
+ ctx.restore();cranes(t,p);ctx.drawImage(land,-W/(2*S),0,W/S,350);
+ let run=opened?clamp(elapsed/4):0,s=run*5,b=red?0:abs(sin(s*pi)),x=-76+157*ease(run),h=60;
+ ram.style.width=h*S+'px';ram.style.height=h*94/120*S+'px';
+ ram.style.left=W/2+S*(x-h/2)+'px';ram.style.top=(H-350*S)/2+S*(ridge(x)-44-18*b)+'px';
+ document.querySelectorAll('#legs path').forEach((leg,i)=>leg.setAttribute('transform','rotate('+((i%2?-1:1)*30*b)+' '+[36,69,28,79][i]+' 56)'));
+ $('#face').setAttribute('transform','rotate('+(sin(t*1.7)*4-7*b)+' 83 34)');
+ if(!red){
+  ctx.font='bold 10px monospace';
+  for(let a of flashes){let u=(now-a.t)/1280;if(u<0||u>1)continue;ctx.globalAlpha=1-u;ctx.fillStyle=a.color;ctx.fillText(a.ch,a.x+a.vx*u,a.y-a.vy*u+62*u*u)}
+  flashes=flashes.filter(a=>now-a.t<1300);ctx.globalAlpha=1;request()
+ }
+}
+function request(){if(!raf)raf=requestAnimationFrame(draw)}
+function sparkle(x,y){
+ if(red)return;for(let i=0;i<45;i++)flashes.push({x,y,vx:210*(Math.random()-.5),vy:55+100*Math.random(),t:performance.now(),color:i%2?'#c9391d':'#d59637',ch:'*+2027.'[i%7]});
+ flashes=flashes.slice(-130)
+}
+function toggle(e){
+ if(e.target.closest('#sky')&&e.detail){let r=stage.getBoundingClientRect();sparkle((e.clientX-r.left-W/2)/S,(e.clientY-r.top-(H-350*S)/2)/S)}
+ else sparkle(0,120)
+ if(opened&&e.currentTarget===stage){clicked=performance.now();return}
+ opened=!opened;clicked=performance.now();$('main').classList.toggle('open',opened);
+ stage.setAttribute('aria-expanded',String(opened));stage.setAttribute('aria-label',opened?'붉은 해와 양을 다시 움직이기':'붉은 해를 눌러 새해 인사 열기');
+ $('#invitation').disabled=opened;$('#invitation').setAttribute('aria-hidden',String(opened));
+ if(!opened&&e.detail===0)stage.focus({preventScroll:true});request()
+}
+for(let el of [stage,$('#again'),$('#invitation')])el.addEventListener('click',toggle);
+window.addEventListener('resize',resize);resize()
+})();
+</script>
+</body>
+</html>
