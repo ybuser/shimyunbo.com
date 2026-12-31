@@ -634,9 +634,128 @@ function highlight(p){
  c.globalAlpha=1
 }
 
+// 2P/Encke. The return is time-compressed and framed to keep the target
+// visible on a phone. Source positions are shared by the sky and the ram.
+function createComet(){
+ const story=$('#story'),rnd=generator(20270210);
+ const points=[];
+ let time=0,x,y,roll,size;
+ const spread=()=>rnd()+rnd()+rnd()-1.5;
+ function point(band,u,v,r,alpha,k,g=-1){
+  points.push({band,u,v,r,alpha,k,g,seed:rnd(),x:0,y:0,
+   start:band===0?.008:.014+.153*u})
+ }
+ // Four leading points, including the bright condensation at the centre.
+ point(0,0,0,13,1,26);point(0,4,-1,8,.94,28);
+ point(0,-6,5,7,.84,26);point(0,8,5,6,.81,27);
+ for(let i=0;i<135;i++){
+  const a=TAU*rnd(),r=5+62*rnd()**1.36;
+  point(0,r*cos(a)+r*.22,r*sin(a)*.89,3+6*rnd(),(.28+.57*rnd())*(1-r/75),rnd()<.5?28:27,i%4? -1:5)
+ }
+ for(let i=0;i<272;i++){
+  // Narrow ion tail and a fainter, gently curved dust component.
+  const dust=i%3===0;
+  point(dust?2:1,rnd(),spread(),3.3+7.7*rnd(),.34+.54*rnd(),dust?29:27,i%3? -1:i%2?5:1)
+ }
+ function select(){
+  time=0;
+  for(const a of stars)a.src=points[a.i]||null;
+  label.innerHTML='<span>2P / ENCKE</span>돌아온 혜성';
+  story.innerHTML='2027년 1월이 저물 무렵,<br>서쪽 하늘에 작은 혜성이 돌아옵니다.';
+  advance(0)
+ }
+ function advance(dt){
+  time+=dt;
+  // A tilted, foreshortened pass, with a continuous arc on the far side.
+  const m=1.04+time*TAU/23.8,phase=m+.21*sin(m)+.022*sin(2*m);
+  const a=cos(phase),b=sin(phase);
+  x=402+211*a+46*b; y=-28-122*a+103*b;
+  size=.883+.112*b-.029*a;
+  roll=-.634-.174*a-.055*b;
+  const ca=cos(roll)*size,sa=sin(roll)*size;
+  for(const q of points){
+   const {band,u,v,seed}=q;
+   let px=u,py=v;
+   if(band===0){
+    const r=.19*sin(.6*time+TAU*seed);
+    px=u*cos(r)-v*sin(r);py=v*cos(r)+u*sin(r)
+   }else{
+    const dust=band===2;
+    const f=(u+time*(dust?.072:.145)*(1+.33*seed))%1;
+    px=10+(dust?347:464)*f;
+    py=(dust?56*f*f:4*f*sin(f*11-2*time))+v*(dust?15+46*f:9+18*f);
+    q.fade=(1-f**1.7)*fade(0,.08,f)
+   }
+   q.x=x+ca*px-sa*py;q.y=y+sa*px+ca*py
+  }
+ }
+ function shine(a,X,Y,pulse,e,letter){
+  const q=a.src;
+  const light=q.alpha*(q.band?q.fade:1)*(.67+.33*pulse);
+  const r=lerp(q.r*size,8,e);
+  c.globalAlpha=(1-letter)*lerp(light,.94,fade(.001,.25,e));
+  if(q.g>=0)glyph(X,Y,q.k,q.g,1.69*r);
+  else dot(X,Y,r,q.k)
+ }
+ function tail(length,width,bend,color,opacity){
+  const grad=c.createLinearGradient(0,0,length,0);
+  for(const [u,k] of [[0,'f0'],[.26,'b5'],[.58,'5b'],[.83,'21'],[1,'00']])grad.addColorStop(u,color+k);
+  c.globalAlpha=opacity;c.fillStyle=grad;
+  c.beginPath();c.moveTo(0,-width*.17);
+  c.quadraticCurveTo(length*.52,-width*.31,length,bend-width);
+  c.lineTo(length,bend+width);c.quadraticCurveTo(length*.5,width*.48,0,width*.17);
+  c.fill()
+ }
+ function draw(t,p,cy){
+  const alpha=1-fade(.006,.156,p);
+  if(alpha<=0)return;
+  c.save();c.translate(0,cy);
+  c.save();c.translate(x,y);c.rotate(roll);c.scale(size,size);
+  c.globalCompositeOperation='lighter';
+  tail(377,56,65,'#92ccbc',alpha*.135);
+  tail(346,24,49,'#ffebc3',alpha*.12);
+  tail(487,34,-2,'#5594ee',alpha*.13);
+  tail(476,15,0,'#6ed6ff',alpha*.25);
+  tail(458,4,4*sin(.74*time),'#bdf0ff',alpha*.44);
+  for(let j=-2;j<=2;j++){
+   const g=c.createLinearGradient(8,0,465,0);
+   g.addColorStop(0,'#bafffa');g.addColorStop(.39,'#86cfee87');g.addColorStop(1,'#97ccff00');
+   c.beginPath();c.moveTo(0,j*2);
+   c.quadraticCurveTo(202,4*j+4*sin(time*1.73+j),464,11*j+6*sin(time*.9+j));
+   c.globalAlpha=alpha*.44;c.lineWidth=1.38;c.strokeStyle=g;c.stroke()
+  }
+  // The rounded green gas coma encloses a small, diffuse white core.
+  c.globalAlpha=alpha*.77;halo(c,6,0,186,'#22c88a');
+  c.globalAlpha=alpha*.85;halo(c,2,0,99,'#36edba');
+  c.globalAlpha=alpha*.96;halo(c,0,0,38,'#dffff7');dot(0,0,14,26);
+  c.restore();
+  // Meet a stationary nameplate at a stable elbow, even on resize.
+  const tx=588,ty=229,angle=Math.atan2(ty-y,tx-x),r=size*63;
+  const dx=cos(angle),dy=sin(angle);
+  c.lineWidth=2;c.lineCap='round';c.strokeStyle='#ffe7b1';
+  c.globalAlpha=alpha*.73;
+  c.beginPath();c.moveTo(x+dx*r,y+dy*r);c.lineTo(tx,ty);c.lineTo(638,ty);c.stroke();
+  c.beginPath();c.arc(x,y,r,angle-.47,angle+.47);c.stroke();
+  c.globalAlpha=alpha*.98;c.fillStyle='#ffe2a3';c.beginPath();circle(638,ty,4.8);c.fill();
+  dot(638,ty,14,29);
+  c.restore()
+ }
+ return {select,advance,story,shine,draw}
+}
+
 let progress=0,speed=0,wanted=false,run=0,last=-1,raf=0,clock=0;
 const duration=4.3;
-const scene=$('#concept') && window.makeOpening ? window.makeOpening({c,stars,label,generator,dot,glyph,spark,halo,fade,lerp,palette}) : null;
+const locator=$('#locator'),cometScene=locator?createComet():null;
+const gallery=$('#concept') && window.makeOpening ? window.makeOpening({c,stars,label,generator,dot,glyph,spark,halo,fade,lerp,palette}) : null;
+let scene;
+function selectScene(){
+ scene=gallery&&!gallery.comet?gallery:cometScene;
+ if(locator){
+  locator.hidden=scene!==cometScene;
+  if(scene===cometScene)scene.select()
+ }
+}
+selectScene();
 function paint(){
  const p=progress,t=clock;
  c.clearRect(L-2,T-2,spanX+4,spanY+4);
@@ -659,6 +778,7 @@ function updateText(){
  wishes.style.opacity=words;wishes.style.transform='translateY('+((1-words)*10)+'px)';
  label.style.opacity=opening;
  if(scene)scene.story.style.opacity=opening;
+ if(locator)locator.style.opacity=1-fade(.006,.156,p);
  prompt.style.opacity=wanted?fade(.84,1,p):opening;
 }
 function tick(now){
@@ -666,7 +786,7 @@ function tick(now){
  const still=motion.matches;
  if(last<0)last=now-17;
  const delta=now-last;
- if(!still&&delta<(progress>0?30:48)){raf=requestAnimationFrame(tick);return}
+ if(!still&&delta<(progress>0||scene&&scene===cometScene?30:48)){raf=requestAnimationFrame(tick);return}
  last=now;
  const dt=min(.55,delta*.001),prev=progress;
  if(still){progress=+wanted;run=0;speed=0;clock=0}
@@ -679,6 +799,9 @@ function tick(now){
   if(progress===1||progress===0)speed=0;
   if(progress===1&&prev===1)run+=min(.105,dt)
  }
+ // Continue from the last visible position. Hold the path while the
+ // comet is part of the animal, including mid-flight reversals.
+ if(scene&&scene.advance&&!still&&progress<.12)scene.advance(min(.09,dt)*(1-fade(0,.12,progress)));
  if(prev>0&&progress===0){run=0;prepare(0);pair()}
  if(progress!==prev)updateText();
  paint();
@@ -692,11 +815,13 @@ function setState(on){
  // Capture the current 3D silhouette when reversing, even halfway through a leap.
  if(!on&&progress===1)pair();
  wanted=on;
- prompt.innerHTML=on?'다시 누르면 별이 흩어집니다':intro;
+ const isComet=scene&&scene===cometScene;
+ prompt.innerHTML=on?'다시 누르면 별이 흩어집니다':isComet?intro:intro.replace('혜성을 터치해 보세요','밤하늘을 눌러 보세요');
  touch.setAttribute('aria-pressed',String(on));
- touch.setAttribute('aria-label',on?'별 흩뜨리기':scene?'밤하늘의 별을 모아 새해 인사 열기':'양자리의 별을 모아 새해 인사 열기');
+ touch.setAttribute('aria-label',on?'별 흩뜨리기':isComet?'앵케 혜성을 터치해 새해 인사 열기':scene?'밤하늘의 별을 모아 새해 인사 열기':'양자리의 별을 모아 새해 인사 열기');
  wishes.setAttribute('aria-hidden',String(!on));header.setAttribute('aria-hidden',String(!on));
  label.setAttribute('aria-hidden',String(on));
+ if(locator)locator.setAttribute('aria-hidden',String(on));
  if(scene)scene.story.setAttribute('aria-hidden',String(on));
  updateText();
  if(!raf)start()
@@ -707,8 +832,8 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){cancelAnimationFrame(raf);raf=0}else start()
 });
 if(motion.addEventListener)motion.addEventListener('change',start);
-if(scene)window.addEventListener('hashchange',()=>{
- scene.select();progress=speed=run=0;prepare(0);pair();setState(false);paint()
+if(gallery)window.addEventListener('hashchange',()=>{
+ gallery.select();selectScene();progress=speed=run=0;prepare(0);pair();setState(false);paint()
 });
 resize();prepare(0);pair();setState(false);paint();
 })();

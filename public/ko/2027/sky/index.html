@@ -7,7 +7,7 @@
 
 <meta name="robots" content="noindex,nofollow">
 <title>네 가지 하늘 · 2027 새해 인사</title>
-<meta name="description" content="밤하늘의 별을 누르면 붉은 양이 새해 인사를 전합니다. 심윤보 올림">
+<meta name="description" content="밤하늘의 혜성을 터치하면 붉은 양이 새해 인사를 전합니다. 심윤보 올림">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="2027 새해 복 많이 받으세요">
@@ -76,20 +76,26 @@ footer{font-size:clamp(16px,2.25vh,20px);letter-spacing:.18em;color:#f2d39e}
 header,#wishes,#label{text-shadow:0 1px 14px #0007}
 header .year{text-shadow:none}
 #touch[aria-pressed=true] #prompt {font-size:15px}
+main{min-height:max(510px,var(--high))}
+#label{top:8.2%;letter-spacing:.045em;padding-left:.045em;font-size:clamp(24px,3.7vh,38px);text-shadow:0 2px 20px #000b}
+#label span{font:500 clamp(12px,1.68vh,16px)/1.5 var(--sans);letter-spacing:.21em;margin-bottom:.44em;color:#e5c18a;display:flex;justify-content:center;align-items:center;gap:14px}
+#label span::before,#label span::after{content:'';width:29px;height:1px;opacity:.67;background:linear-gradient(90deg,transparent,#ebc788)}
+#label span::after{transform:rotate(180deg)}
+#locator{position:absolute;left:calc(50% + var(--width)*.164);top:calc(40.5% + var(--width)*.229);transform:translateY(-50%);white-space:nowrap;font:500 clamp(15px,4.15vw,20px)/1.5 var(--sans);color:#ffdfa1;letter-spacing:.045em;text-shadow:0 0 9px #050918,0 1px 4px #040a1e;pointer-events:none}
+#story{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);width:100%;padding:0 6px;color:#f6f2ea;font:400 clamp(15.5px,min(4.5vw,2.53vh),21px)/1.7 var(--sans);letter-spacing:-.025em;text-shadow:0 1px 8px #02051c}
+#prompt{top:81.5%}
+@media(max-height:650px){#label{top:6.2%;font-size:21px}#label span{margin-bottom:.22em}#prompt{padding:11px 19px}#story{font-size:15.5px}}
+@media(max-width:340px){#locator{font-size:14px}}
 
 body{--nav:58px}
 #concept{display:flex;align-items:center;justify-content:center;position:relative;margin:var(--padtop) auto 0;height:var(--nav);padding:0 6px;gap:clamp(1px,1vw,10px);z-index:3}
 #concept a{display:grid;place-items:center;font:500 clamp(13px,3.65vw,16px)/1 var(--sans);letter-spacing:-.015em;height:43px;color:#b7c0d6;white-space:nowrap;padding:0 clamp(6px,2.4vw,16px);text-decoration:none;border-radius:24px;border:1px solid transparent;touch-action:manipulation}
 #concept a[aria-current=page]{background:#f9e0a813;color:#ffdfa2;border-color:#d8bd8185}
 #concept a:focus-visible{outline:2px solid #f9e0a8}
-main{margin-top:0;min-height:max(510px,var(--high))}
-#label{top:6.4%;letter-spacing:.045em;padding-left:.045em;font-size:clamp(23px,3.5vh,36px);text-shadow:0 2px 20px #000b}
-#label span{font:500 clamp(12px,1.68vh,16px)/1.5 var(--sans);letter-spacing:.21em;margin-bottom:.44em;color:#e5c18a}
-#story{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);width:100%;padding:0 6px;color:#f6f2ea;font:400 clamp(15.5px,min(4.5vw,2.53vh),21px)/1.7 var(--sans);letter-spacing:-.025em;text-shadow:0 1px 8px #02051c}
-#prompt{top:81.5%}
-@media(max-height:650px){body{--nav:49px;--width:min(96vw,calc(var(--high)*.487))}#label{top:5%;font-size:21px}#label span{margin-bottom:.22em}#prompt{padding:11px 19px}#story{font-size:15.5px}}
+main{margin-top:0}
+#label{top:6.4%}
+@media(max-height:650px){body{--nav:49px;--width:min(96vw,calc(var(--high)*.487))}#label{top:5%}}
 @media(max-width:340px){#concept a{padding:0 6px;font-size:12.7px}}
-@media(orientation:landscape) and (max-height:500px){body{--width:275px}}
 </style>
 
 </head>
@@ -99,7 +105,7 @@ main{margin-top:0;min-height:max(510px,var(--high))}
 <nav id="concept" aria-label="첫 화면 시안 선택">
  <a href="#ring" data-sky="ring">금환일식</a>
  <a href="#ngc" data-sky="ngc">NGC 2027</a>
- <a href="#comet" data-sky="comet">엔케 혜성</a>
+ <a href="#comet" data-sky="comet">앵케 혜성</a>
  <a href="#moon" data-sky="moon">첫 보름달</a>
 </nav>
 <main>
@@ -109,15 +115,16 @@ main{margin-top:0;min-height:max(510px,var(--high))}
     <div class="year">2027</div>
   </header>
   <div id="field"></div>
-  <div id="label"></div>
-  <p id="story"></p>
+  <div id="label"><span>2P / ENCKE</span>돌아온 혜성</div>
+  <div id="locator">앵케 혜성</div>
+  <p id="story">2027년 1월이 저물 무렵,<br>서쪽 하늘에 작은 혜성이 돌아옵니다.</p>
   <div id="wishes" aria-live="polite" aria-hidden="true">
     <h1>새해 복 많이 받으세요</h1>
     <p>밤하늘에 별이 하나둘 켜지듯<br>반가운 소식이 자주 찾아오고,<br>늘 건강하고 평안하시길 기원합니다.</p>
     <footer>심윤보 올림</footer>
   </div>
   <button type="button" id="touch" aria-pressed="false">
-    <span id="prompt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 2Q11 12 19 13Q11 14 10 24Q9 14 1 13Q9 12 10 2M19 0Q19 5 23 5Q19 6 19 10Q18 6 15 5Q18 5 19 0" fill="currentColor"/></svg>밤하늘을 눌러 보세요</span>
+    <span id="prompt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 2Q11 12 19 13Q11 14 10 24Q9 14 1 13Q9 12 10 2M19 0Q19 5 23 5Q19 6 19 10Q18 6 15 5Q18 5 19 0" fill="currentColor"/></svg>혜성을 터치해 보세요</span>
   </button>
   <noscript>2027 정미년, 새해 복 많이 받으세요. 늘 건강하시고 평안하시길 바랍니다. 심윤보 올림</noscript>
 </main>
@@ -130,7 +137,7 @@ window.makeOpening=function({c,stars,label,generator,dot,glyph,spark,halo,fade,l
  const themes={
   ring:['2027 · 02 · 07','설날의 금빛 고리','한국 시각으로 설날 새벽,<br>남대서양 하늘에 금빛 고리가 뜹니다.'],
   ngc:['NGC 2027','새해를 닮은 별무리','밤하늘에도 새해와 같은 숫자,<br>‘2027’이 붙은 별무리가 있습니다.'],
-  comet:['2P / ENCKE','돌아온 혜성','2027년 1월이 저물 무렵,<br>서쪽 하늘에 엔케 혜성이 돌아옵니다.'],
+  comet:[],
   moon:['2027 · 01 · 22','새해 첫 보름달','새해 첫 보름달은 올해 볼 수 있는<br>가장 큰 보름달입니다.']
  };
  let key,rnd,n;
@@ -139,7 +146,6 @@ window.makeOpening=function({c,stars,label,generator,dot,glyph,spark,halo,fade,l
   // The ring peels clockwise, the tail follows the nucleus and the Moon
   // releases its rim first. The horn's own tip-to-base sequence takes priority.
   const start=key==='ring'?.025+.165*((Math.atan2(y,x-500)+.72+tau)%tau)/tau:
-     key==='comet'?.013+.18*fade(310,900,x):
      key==='moon'?.02+.146*(1-Math.min(1,Math.hypot(x-500,y)/250)):
      .012+.142*(1-fade(152,845,x));
   stars[n++].src={x,y,size,k,alpha,g,start}
@@ -172,19 +178,6 @@ window.makeOpening=function({c,stars,label,generator,dot,glyph,spark,halo,fade,l
   for(let i=0;i<148;i++){
    const a=tau*i/148,d=249+spread()*4;
    add(500+d*cos(a),d*sin(a),6+rnd()*5,20,.87)
-  }
- }
- function comet(){
-  add(330,110,58,26);add(316,116,19,27);add(400,70,19,28);add(638,-57,15,21);
-  for(let i=0;i<212;i++){
-   const a=rnd()*tau,d=rnd()**1.5*92;
-   add(330+d*cos(a)+.36*d,110+d*sin(a)-.27*d,5+12*rnd(),rnd()<.5?26:27,1-.68*d/92,i%3===0?5:-1)
-  }
-  for(let i=0;i<406;i++){
-   const u=rnd()**1.35,gas=rnd()<.4,b=spread(),v=gas?-79:85;
-   const f=b*(gas?20+42*u:29+139*u),x=330+588*u;
-   const y=110-346*u+v*u*u;
-   add(x+.55*f,y+f,5+11*rnd(),gas?27:rnd()<.3?29:28,.95-.7*u,i%4===1?14:-1)
   }
  }
  function ngc(){
@@ -221,17 +214,18 @@ window.makeOpening=function({c,stars,label,generator,dot,glyph,spark,halo,fade,l
   key=Object.keys(themes).includes(hash)?hash:'ring';
   const [date,title,body]=themes[key];
   document.querySelectorAll('[data-sky]').forEach(a=>a.setAttribute('aria-current',a.dataset.sky===key?'page':'false'));
+  if(key==='comet')return;
   label.innerHTML='<span>'+date+'</span>'+title; story.innerHTML=body;
   n=0;rnd=generator(20270101);
   for(const a of stars)a.src=null;
-  ({ring,ngc,moon,comet})[key]();
+  ({ring,ngc,moon})[key]();
  }
  function shine(a,x,y,pulse,e,letter){
   const {size,k,alpha,g}=a.src;
   const r=lerp(size,7,e),big=a.i<4;
   c.globalAlpha=(1-letter)*Math.min(1,alpha*(.56+.48*pulse));
   if(big){
-   halo(c,x,y,r*3.2,k===27||key==='comet'?'#6adeff':'#ffc25b');
+   halo(c,x,y,r*3.2,k===27?'#6adeff':'#ffc25b');
    spark(c,x,y,r*.74,palette[k],.785+e);spark(c,x,y,r*1.28,'#fffcea',e);
    dot(x,y,r*.74,26)
   }else if(g>=0){
@@ -283,23 +277,11 @@ window.makeOpening=function({c,stars,label,generator,dot,glyph,spark,halo,fade,l
     spark(c,444*cos(s),257*sin(s),12,i%2?'#fff3c2':'#c7ebff')
    }
   }
-  if(key==='comet'){
-   c.translate(-170,110);
-   for(let i=-9;i<=9;i++){
-    const color=i<=-3?'#51aaff':'#7bffde',h=i>0?i*1.35:i;
-    const g=c.createLinearGradient(0,0,581,-290);
-    g.addColorStop(0,color+'da');g.addColorStop(.44,color+'42');g.addColorStop(1,color+'00');
-    c.strokeStyle=g;c.lineWidth=i%3===0?1.5:18;c.beginPath();
-    c.moveTo(0,0);c.quadraticCurveTo(292,-178+h*2,631,-357+15*h);
-    c.globalAlpha=a*(.55+.18*cos(t*2+i));c.stroke()
-   }
-   c.globalAlpha=a;halo(c,0,0,263,'#45ffd4');halo(c,0,0,150,'#aafff3')
-  }
   c.restore()
  }
  select();
- return {get ring(){return key==='ring'},shine,draw,select,story}
+ return {get comet(){return key==='comet'},get ring(){return key==='ring'},shine,draw,select,story}
 };
 
 </script>
-<script src="/ko/2027/ram.js?v=takeoff"></script></body></html>
+<script src="/ko/2027/ram.js?v=encke1"></script></body></html>

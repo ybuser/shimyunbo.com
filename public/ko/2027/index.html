@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060b1d">
 
 <title>2027 새해 복 많이 받으세요 | 심윤보 올림</title>
-<meta name="description" content="밤하늘의 별을 누르면 붉은 양이 새해 인사를 전합니다. 심윤보 올림">
+<meta name="description" content="밤하늘의 혜성을 터치하면 붉은 양이 새해 인사를 전합니다. 심윤보 올림">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="2027 새해 복 많이 받으세요">
@@ -75,6 +75,16 @@ footer{font-size:clamp(16px,2.25vh,20px);letter-spacing:.18em;color:#f2d39e}
 header,#wishes,#label{text-shadow:0 1px 14px #0007}
 header .year{text-shadow:none}
 #touch[aria-pressed=true] #prompt {font-size:15px}
+main{min-height:max(510px,var(--high))}
+#label{top:8.2%;letter-spacing:.045em;padding-left:.045em;font-size:clamp(24px,3.7vh,38px);text-shadow:0 2px 20px #000b}
+#label span{font:500 clamp(12px,1.68vh,16px)/1.5 var(--sans);letter-spacing:.21em;margin-bottom:.44em;color:#e5c18a;display:flex;justify-content:center;align-items:center;gap:14px}
+#label span::before,#label span::after{content:'';width:29px;height:1px;opacity:.67;background:linear-gradient(90deg,transparent,#ebc788)}
+#label span::after{transform:rotate(180deg)}
+#locator{position:absolute;left:calc(50% + var(--width)*.164);top:calc(40.5% + var(--width)*.229);transform:translateY(-50%);white-space:nowrap;font:500 clamp(15px,4.15vw,20px)/1.5 var(--sans);color:#ffdfa1;letter-spacing:.045em;text-shadow:0 0 9px #050918,0 1px 4px #040a1e;pointer-events:none}
+#story{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);width:100%;padding:0 6px;color:#f6f2ea;font:400 clamp(15.5px,min(4.5vw,2.53vh),21px)/1.7 var(--sans);letter-spacing:-.025em;text-shadow:0 1px 8px #02051c}
+#prompt{top:81.5%}
+@media(max-height:650px){#label{top:6.2%;font-size:21px}#label span{margin-bottom:.22em}#prompt{padding:11px 19px}#story{font-size:15.5px}}
+@media(max-width:340px){#locator{font-size:14px}}
 </style>
 
 </head>
@@ -87,18 +97,18 @@ header .year{text-shadow:none}
     <p class="caption">정미년 · 붉은 양의 해</p>
     <div class="year">2027</div>
   </header>
-  <div id="field">
-    
-    <div id="label"><span>ARIES</span>양자리</div>
-  </div>
+  <div id="field"></div>
+  <div id="label"><span>2P / ENCKE</span>돌아온 혜성</div>
+  <div id="locator">앵케 혜성</div>
+  <p id="story">2027년 1월이 저물 무렵,<br>서쪽 하늘에 작은 혜성이 돌아옵니다.</p>
   <div id="wishes" aria-live="polite" aria-hidden="true">
     <h1>새해 복 많이 받으세요</h1>
     <p>밤하늘에 별이 하나둘 켜지듯<br>반가운 소식이 자주 찾아오고,<br>늘 건강하고 평안하시길 기원합니다.</p>
     <footer>심윤보 올림</footer>
   </div>
   <button type="button" id="touch" aria-pressed="false">
-    <span id="prompt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 2Q11 12 19 13Q11 14 10 24Q9 14 1 13Q9 12 10 2M19 0Q19 5 23 5Q19 6 19 10Q18 6 15 5Q18 5 19 0" fill="currentColor"/></svg>별을 눌러 보세요</span>
+    <span id="prompt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 2Q11 12 19 13Q11 14 10 24Q9 14 1 13Q9 12 10 2M19 0Q19 5 23 5Q19 6 19 10Q18 6 15 5Q18 5 19 0" fill="currentColor"/></svg>혜성을 터치해 보세요</span>
   </button>
   <noscript>2027 정미년, 새해 복 많이 받으세요. 늘 건강하시고 평안하시길 바랍니다. 심윤보 올림</noscript>
 </main>
-<script src="/ko/2027/ram.js"></script></body></html>
+<script src="/ko/2027/ram.js?v=encke1"></script></body></html>
