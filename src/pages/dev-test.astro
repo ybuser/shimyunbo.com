@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {language, translate} from '../i18n/ui';
+import rose from '../art/rose.html?raw';
+
+const lang = language(Astro.url.pathname);
+const title = translate('Dev Test', lang) + ' — ' + translate('Yunbo Shim', lang);
+const description = lang === 'ko' ? '손끝으로 움직이는 ASCII 장미' : 'An interactive ASCII rose';
+const artwork = lang === 'ko' ? rose : rose
+  .replace('lang="ko"', 'lang="en"')
+  .replace('문자로 피어나는 장미. 드래그하거나 좌우 화살표 키로 회전하세요.', 'ASCII rose. Drag or use the left and right arrows to rotate.')
+  .replace('쓸어 흩뜨리기　·　드래그로 회전', 'Touch to scatter · Drag to rotate')
+  .replace('다시 피우기', 'Replay');
+---
+<Layout dark title={title} description={description}>
+  <iframe title={description} srcdoc={artwork} sandbox="allow-scripts"></iframe>
+</Layout>
+<style>
+  :global(html.dark) { --bg: #050305; --accent: #ffaacb; }
+  :global(.dark main#main) { padding: 0; max-width: none; min-height: 0; }
+  iframe { display: block; width: 100%; border: 0; height: max(320px, calc(100dvh - 100px)); }
+  @media(max-width:950px) { iframe { height: max(280px, calc(100dvh - 155px)); } }
+</style>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ROSA / ASCII</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,#190710,black 55%);color:#eee;font:11px monospace}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+footer,header{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:max(20px,env(safe-area-inset-top));letter-spacing:2px;color:#ffaacb}
+footer{bottom:max(16px,env(safe-area-inset-bottom));color:#bbaeb5}
+button{pointer-events:auto;cursor:pointer;color:#ffb3cf;background:#120910;border:1px solid #562a3e;border-radius:24px;font:inherit;padding:12px 16px}
+button:hover{background:#462235}
+@media(max-height:480px){footer span{display:none}footer{justify-content:flex-end}}
+</style>
+<canvas aria-label="문자로 피어나는 장미. 드래그하거나 좌우 화살표 키로 회전하세요."></canvas>
+<header><b>✳ ROSA</b><span>ASCII / 01</span></header>
+<footer><span>쓸어 흩뜨리기　·　드래그로 회전</span><button>↻ 다시 피우기</button></footer>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d'),{sin,cos,PI,random,abs,pow}=Math
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x))
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let w,h,S,d,g,cols,depth,ids,atlas
+// 글자별 색상과 밝기를 미리 렌더링
+const chars='.:;i+txX%#@',colors=['#650f35','#931341','#c11850','#e51c60','#fc3277','#ff5994','#ff84b1','#ffb2cf','#ffe2ef','#073023','#0e513b','#137653','#1e9468','#31b581','#52d79c','#87edbf','#a5ffda','#d0ffec']
+function resize(){
+ w=innerWidth;h=innerHeight;S=Math.min(w/3.55,(h-60)/4.6);d=Math.min(devicePixelRatio,2)
+ c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0)
+ g=Math.max(3.8,S/31);cols=Math.ceil(w/(g*.63));depth=new Float32Array(cols*Math.ceil(h/(g*.84)));ids=new Int32Array(depth.length)
+ atlas=document.createElement('canvas');atlas.width=32*chars.length;atlas.height=32*colors.length
+ let a=atlas.getContext('2d');a.font='bold 26px monospace';a.textAlign='center';a.textBaseline='middle'
+ colors.forEach((color,i)=>{a.fillStyle=color;[...chars].forEach((ch,j)=>a.fillText(ch,j*32+16,i*32+16))})
+}
+window.onresize=resize;resize()
+// 꽃잎 표면을 나선으로 배치하고 봉오리와 개화 상태의 좌표를 저장
+const points=[]
+function add(x,y,z,light,green=false,bx=x,by=y,bz=z,delay=0){
+ points.push({x,y,z,light,green,bx,by,bz,delay,n:random(),m:random(),dx:0,dy:0})
+}
+for(let i=0;i<18;i++){
+ const k=(i+1)/18,A=i*2.4, count=1100+4500*k
+ for(let j=0;j<count;j++){
+  let u=random()*2-1,v=random(),edge=u*u,t=v*(1-.23*edge),a=A+u*(1.28-.55*k)+.48*t
+  let fold=sin(6*u+i)*.035+sin(12*u+i)*.014
+  let r=(.06+1.42*k)*(.68*sin(t*1.87)+.42*pow(t,5))*(1-.14*edge)+.09*u*t+fold*t
+  let y=(1.14-.28*k)*sin(t*1.68)-.23*k*pow(t,5)+fold*t+.14*u*t-.12*edge*t
+  let br=(.08+.36*k)*sin(t*2.63),by=t*(1.45-.22*k)
+  let light=.015+.21*v*v+.68*pow(v,8)+.07*sin(a*2+i)+.09*u+.12*random()
+  add(r*cos(a),y,r*sin(a),light,false,br*cos(a),by,br*sin(a),.42*(1-k))
+ }
+}
+const stem=t=>-.13*sin(t*4.7)
+for(let i=0;i<3300;i++){
+ let t=random(),a=random()*2*PI,r=.045+.14*pow(1-t,24)
+ add(stem(t)+r*cos(a),.09-2.22*t,r*sin(a),.38+.25*cos(a+2)+.15*random(),true)
+}
+for(let [base,side,len,z] of [[.42,1,1.18,.25],[.65,-1,1.16,-.14],[.8,1,.72,.58]]){
+ for(let j=0;j<4800;j++){
+ let v=random(),u=random()*2-1,b=sin(PI*v),width=b*(.21+.014*sin(81*v))*u
+ add(stem(base)+side*len*v,.09-2.22*base+len*(.34*b+.19*v)+width*.7-.09*abs(u)*b,z*v+width,.22+.33*b+.2*u+(abs(u)<.055?.34:0)+.1*random(),true)
+ }}
+let start=performance.now()-(reduced?6000:0),angle=0,turn=0,tilt=.59,down=false,px=-999,py=0,lx,ly,last=0,force=0
+document.querySelector('button').onclick=()=>{start=performance.now();angle=turn=0;tilt=.59}
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);lx=px=e.clientX;ly=py=e.clientY;force=1}
+c.onpointermove=e=>{
+ px=e.clientX;py=e.clientY;force=1
+ if(down){turn+=(px-lx)/S*1.7;tilt=Math.max(.13,Math.min(1.02,tilt+(py-ly)/S));lx=px;ly=py}
+}
+c.onpointerup=c.onpointercancel=()=>down=false
+window.onkeydown=e=>{if(e.key==='ArrowLeft')turn-=.3;if(e.key==='ArrowRight')turn+=.3}
+function glyph(x,y,l,green,n){
+ let row=Math.floor(clamp(l)*8.99)+(green?9:0),col=Math.floor(clamp(.07+.82*l+.27*(n-.3))*10.99)
+ ctx.drawImage(atlas,col*32,row*32,32,32,x-g*.6,y-g*.6,g*1.2,g*1.2)
+}
+function frame(now){
+ requestAnimationFrame(frame)
+ if(now-last<30)return
+ let dt=Math.min(.07,(now-last)/1000);last=now
+ let t=(now-start)/1000
+ if(!down&&!reduced)turn+=dt*.13
+ angle+=(turn-angle)*(1-Math.exp(-dt*10))
+ if(!down)force*=Math.exp(-dt*5)
+ let C=cos(angle),D=sin(angle),B=sin(tilt),F=cos(tilt),cx=w*.5,cy=h*.5-.21*S
+ ctx.clearRect(0,0,w,h);depth.fill(-100);ids.fill(-1)
+ // 화면의 각 문자 칸마다 카메라에 가장 가까운 점만 남긴다
+ for(let i=0;i<points.length;i++){
+  let p=points[i];p.dx*=.83;p.dy*=.83;let b=ease((t-1.05)/2.2-p.delay),f=1-ease((t-.56*p.m)/1.02)
+  let x=p.bx+(p.x-p.bx)*b,y=p.by+(p.y-p.by)*b,z=p.bz+(p.z-p.bz)*b
+  let X=x*C-z*D,Z=x*D+z*C,Y=y*F-Z*B
+  let sx=cx+S*(X+f*(p.n-.5)*4),sy=cy-S*(Y+f*(p.m-.5)*5)
+  let ix=Math.floor(sx/(g*.63)),iy=Math.floor(sy/(g*.84)),q=iy*cols+ix,dist=Z*F+y*B
+  if(ix>=0&&ix<cols&&iy>=0&&dist>depth[q]){depth[q]=dist;ids[q]=i}
+ }
+ let R=Math.max(48,S*.45)
+ for(let q=0;q<ids.length;q++){
+  if(ids[q]<0)continue
+  let p=points[ids[q]],x=(q%cols+.5)*g*.63,y=(Math.floor(q/cols)+.5)*g*.84
+  let a=x-px,b=y-py,r=Math.sqrt(a*a+b*b)+.1,push=force*pow(clamp(1-r/R),2)
+  p.dx+=push*(a/r+p.n-.5)*R*.43;p.dy+=push*(b/r+p.m-.5)*R*.43
+  let light=p.light+.04*depth[q]+push+.05*(p.n-.5)
+  glyph(x+p.dx,y+p.dy,light,p.green,p.m)
+ }
+ drawDust(reduced?0:t,cx,cy)
+}
+function drawDust(t,x,y){
+ for(let i=0;i<230;i++){
+ let p=points[i],a=i*2.4+t*.08,r=.94+p.n*1.07
+ ctx.globalAlpha=.2+.18*sin(i+t*1.4)
+ glyph(x+S*r*cos(a),y+S*(r*.76*sin(a)-.57),p.m,false,p.n)
+ }ctx.globalAlpha=1
+}
+requestAnimationFrame(frame)
+</script></html>
