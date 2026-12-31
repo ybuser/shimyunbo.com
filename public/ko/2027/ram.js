@@ -213,42 +213,85 @@ function face(f,t){
   ell(f,.706,-.217,v*.068,.035,.025,.033,.41,2)
  }
 }
-// Cubic curves only describe the hoof in the air. In stance, the planted hoof
-// moves at the exact speed of the ground. Joint angles come from segment lengths.
-const stride=4.7,period=1.28;
-function flight(keys,t){
- let j=0;
- while(j<keys.length-2&&keys[j+1][0]<t)j++;
- const a=keys[j],b=keys[j+1],p=keys[max(0,j-1)],q=keys[min(keys.length-1,j+2)];
- const h=b[0]-a[0],s=unit((t-a[0])/h),v=s*s*(3-2*s);
- return [1,2,3].map(i=>{
-  const m=j?(b[i]-p[i])/(b[0]-p[0]):(i===1?-stride:0);
-  const n=j+2<keys.length?(q[i]-a[i])/(q[0]-a[0]):(i===1?-stride:0);
-  return lerp(a[i],b[i],v)+h*s*(1-s)*((1-s)*m-s*n)
- })
-}
-function ik(p,q,L,M,side){
- const x=q[0]-p[0],y=q[1]-p[1],d=max(.005,sqrt(x*x+y*y));
- const u=min(d,(L*L-M*M+d*d)/(2*d)),v=sqrt(max(0,L*L-u*u))*side;
- return [p[0]+(u*x-v*y)/d,p[1]+(u*y+v*x)/d,.5*(p[2]+q[2])]
-}
+// X is forward. Each angle is measured forward from the downward vertical.
+// Contact is solved from the fixed hoof. In flight the joints lead, not the toe.
+const stride=4.7,period=1.28,rad=PI/180;
 const straight=turn(0);
-function leg(f,fore,side,phase){
+function torso(phase){
+ const loop=TAU*phase;
+ const rise=1.42-.228*cos(loop-1.885)+.033*cos(2*loop+.1);
+ const pitch=-.235*cos(loop-.628)+.036*sin(loop*2-.35);
+ return {pitch,f:frame([0,rise,.046*sin(loop-.95)],pitch)}
+}
+const frontArc=[
+ [.30, -60, 12,-67],
+ [.392,-53, 25,-73],
+ [.484,-37, 47,-67],
+ [.605, -9, 66,-50],
+ [.703, 13, 74,-13],
+ [.792, 37, 68, 38],
+ [.855, 33, 59, 45],
+ [.916, 25, 53, 38]
+];
+const rearArc=[
+ [.312, -11,-61,-40],
+ [.401,-29,-68,-51],
+ [.475,-37,-74,-53],
+ [.57, -17,-80,-41],
+ [.663, 10,-77,-14],
+ [.762, 40,-63, 15],
+ [.852, 61,-44, 32],
+ [.929, 65,-32, 38]
+];
+function controls(fore,side){
  const near=side>0;
- const start=(fore?0:.315)+(near?0:.108);
- const u=(phase+1-start)%1;
- const lead=fore?(near?1.248:1.405):(near?-.136:.035);
- const end=fore?.243:.218,pos=lead-end*stride;
- const off=near?-.055:.055;
- const [x,h,a]=u<=end?[lead-stride*u,0,fore?.09+.14*u:.055-.619*u]:flight(fore?
-  [[end,pos,0,.12],[.34,-.01,.36,.58],[.46,.29,.68,1.03],[.56,.91,.913,.86],
-   [.725,1.782+off,1.221+off,-.80],[.811,2.058+off,.87+off,-.83],[.915,lead+.335,.26,-.26],[1,lead,0,.09]]:
-  [[end,pos,0,-.08],[.313,-1.62,.305,.416],[.448,-2.01+off,.778+off,.746],[.565,-1.73,.765+off,.59],
-   [.708,-.942,.474,-.39],[.848,-.287+off,.34,-.19],[.94,lead+.106,.105,.005],[1,lead,0,.055]],u);
- const z=side*(fore?.293:.309),p=f(fore?.685:-.68,-.032,z);
- const foot=[x,h+.092,z+.043*side*sin(PI*unit((u-end)/(1-end)))];
- const ankle=add(foot,[.478*sin(a),.478*cos(a),0]);
- const joint=ik(p,ankle,fore?.539:.563,fore?.612:.62,fore?-1:1);
+ const start=(fore?0:.315)+(near?0:.105);
+ const lead=fore?(near?1.256:1.42):(near?-.312:-.16),end=fore?.211:.21;
+ const z=side*(fore?.293:.309);
+ const root=f=>f(fore?.685:-.68,fore?.082:.055,z);
+ const A=fore?.513:.53,M=fore?.572:.595,D=fore?.456:.465;
+ function ground(u){
+  const p=root(torso(start+u).f),q=u/end;
+  const a=(fore?24-54*q:31-52*q)*rad;
+  const x=lead-stride*u-D*sin(a)-p[0],y=p[1]-.097-D*cos(a);
+  const d=sqrt(x*x+y*y);
+  const v=Math.atan2(x,y),sgn=fore?-1:1;
+  const acos=t=>Math.acos(max(-1,min(1,t)));
+  return [v+sgn*acos((d*d+A*A-M*M)/(2*d*A)),v-sgn*acos((d*d+M*M-A*A)/(2*d*M)),a]
+ }
+ // Match the contact angles and their velocities at both ends of the swing.
+ const eps=.0001, release=ground(end),land=ground(0);
+ const track=[[end,...release],...(fore?frontArc:rearArc).map(([t,a,b,d])=>[t,rad*a,rad*b,rad*d]),[1,...land]];
+ const slopes=track.map((k,i)=>{
+  const lo=track[i-1],hi=track[i+1];
+  return [1,2,3].map(j=>{
+   if(!lo)return (k[j]-ground(end-eps)[j-1])/eps;
+   if(!hi)return (ground(eps)[j-1]-k[j])/eps;
+   const a=(k[j]-lo[j])/(k[0]-lo[0]),b=(hi[j]-k[j])/(hi[0]-k[0]);
+   return a*b<=0?0:2*a*b/(a+b)
+  })
+ });
+ function angles(u){
+  if(u<=end)return ground(u);
+  let i=0;while(i<track.length-2&&u>track[i+1][0])i++;
+  const lo=track[i],hi=track[i+1],span=hi[0]-lo[0],t=(u-lo[0])/span;
+  return [0,1,2].map(k=>lerp(lo[k+1],hi[k+1],smooth(t))+t*(1-t)*span*((1-t)*slopes[i][k]-t*slopes[i+1][k]))
+ }
+ return {side,fore,start,end,lead,z,root,A,M,D,angles}
+}
+const legs=[controls(false,-1),controls(true,-1),controls(false,1),controls(true,1)];
+function leg(f,rig,phase){
+ const {fore,side,start,end,lead,z,root,A,M,D}=rig;
+ const near=side>0,u=(phase+1-start)%1;
+ const [upper,lower,pastern]=rig.angles(u);
+ const p=root(f);
+ const toeZ=z+.048*side*sin(PI*unit((u-end)/(1-end)))**2;
+ const bone=(pt,l,a,m)=>[pt[0]+l*sin(a),pt[1]-l*cos(a),lerp(p[2],toeZ,m)];
+ const joint=bone(p,A,upper,.37),ankle=bone(joint,M,lower,.74);
+ const foot=bone(ankle,D,pastern,1);
+ // A short fetlock follows the cannon in the air. Keep the toe flat in stance.
+ const flex=fade(end,end+.115,u)*(1-fade(.88,1,u));
+ const a=lerp(fore?.26:.15,-pastern,flex);
  const shade=near?1.19:.77;
  const thick=fore?.186:.234;
  const ball=(v,r,s=1)=>oval(v,straight,r,r,r,shade*s,0,4);
@@ -267,17 +310,13 @@ function leg(f,fore,side,phase){
 function model(t){
  Z.fill(-100);
  camera(t);feet=[];
- const phase=(.831+t/period)%1,loop=TAU*phase;
- const rise=1.42-.228*cos(loop-1.885)+.033*cos(2*loop+.1);
- const pitch=-.235*cos(loop-.628)+.036*sin(loop*2-.35);
- const f=frame([0,rise,.046*sin(loop-.95)],pitch);
+ const phase=(.785+t/period)%1,loop=TAU*phase;
+ const {pitch,f}=torso(phase);
  // Haunch, rib cage and shoulders under a rounded scalloped fleece.
  ell(f,-.05,0,0,1.175,.55,.522,1,0,0,12);
  ell(f,-.677,.015,0,.59,.561,.515,.93,0,.055,9);
  ell(f,.596,.046,0,.577,.64,.518,1.06,0,0,9);
- for(const side of [-1,1]){
-  leg(f,false,side,phase);leg(f,true,side,phase)
- }
+ for(const rig of legs)leg(f,rig,phase);
  for(let i=0;i<7;i++){
   const x=-.949+i*.293,fall=max(0,abs(x)-.58);
   const swell=.011*sin(loop-1.45*i);
@@ -407,6 +446,11 @@ function pair(){
   }
   const k=ids[j];ids[j]=ids[id];ids[id]=k
  }
+ // Send the luminous arc of the eclipse to the horns, retaining the shuffle within each group.
+ if(scene && scene.ring){
+  const rest=ids.slice(4).sort((a,b)=>(cells[b].m===1)-(cells[a].m===1));
+  for(let j=0;j<rest.length;j++)ids[j+4]=rest[j]
+ }
  for(let i=0;i<count;i++){
   const a=stars[i],v=cells[ids[i]];
   a.cell=v;
@@ -418,10 +462,12 @@ function pair(){
   end+=arc?.024*a.r:.086*(a.r-.36);
   a.end=min(.986,end);
   a.delay=max(0,a.end-(arc?.296+.12*a.q:.445+.133*a.q));
+  if(a.src&&!arc)a.delay=min(a.delay,a.src.start+.022*a.q);
   if(i<4){a.delay=[.008,0,.023,.034][i];a.end=[.635,.216,.435,.498][i]}
  }
 }
 function dial(t,p){
+ if(scene)return scene.draw(t,p,T+spanY*.405);
  const fadeOut=1-fade(.02,.255,p);
  c.save();c.translate(500,455);
  c.rotate(-.41);
@@ -460,7 +506,15 @@ function dial(t,p){
 }
 function travel(a,u){
  const i=a.i,v=a.cell,x=v.x,y=v.y;
- const ax=i<4?aries[i][0]:L+a.a*spanX,ay=i<4?aries[i][1]+55:T+a.b*spanY;
+ let ax=a.src?a.src.x:i<4?aries[i][0]:L+a.a*spanX;
+ let ay=a.src?T+spanY*.405+a.src.y:i<4?aries[i][1]+55:T+a.b*spanY;
+ if(scene&&scene.ring&&!a.src&&i<N){
+  const dx=ax-500,dy=ay-(T+spanY*.405);
+  if(dx*dx+dy*dy<250*250){
+   const theta=Math.atan2(dy,dx),radius=269+a.r*89;
+   ax=500+radius*cos(theta);ay=T+spanY*.405+radius*sin(theta)
+  }
+ }
  const e=smooth(u),f=1-e;
  const dx=ax-x,dy=ay-y;
  if(v.m===1){
@@ -495,7 +549,9 @@ function gather(p,t){
    c.beginPath();line(x,y,x+dx*bound,y+dy*bound);c.stroke()
   }
   const letter=fade(principal?.71:.435,.928,u);
-  if(letter<1){
+  if(a.src && letter<1){
+   scene.shine(a,x,y,pulse,e,letter)
+  }else if(letter<1){
    c.globalAlpha=shine*(1-letter);
    if(principal){
     halo(c,x,y,3.9*r,i===1?'#ffb748':'#91caff');
@@ -549,7 +605,7 @@ function pathOfLight(t,p){
  for(let i=0;i<4;i++){
   const ft=feet[i],age=(ft.u+1-ft.end)%1;
   if(age>.48)continue;
-  const x0=(ft.fore?(ft.side>0?1.248:1.405):(ft.side>0?-.136:.035))-stride*(ft.end+age);
+  const x0=legs[i].lead-stride*(ft.end+age);
   for(let j=i*12;j<i*12+12;j++){
    const [a,b,d,k]=track[j],s=age/.48;
    const y=.025+4*s*(1-s)*a*.47;
@@ -580,6 +636,7 @@ function highlight(p){
 
 let progress=0,speed=0,wanted=false,run=0,last=-1,raf=0,clock=0;
 const duration=4.3;
+const scene=$('#concept') && window.makeOpening ? window.makeOpening({c,stars,label,generator,dot,glyph,spark,halo,fade,lerp,palette}) : null;
 function paint(){
  const p=progress,t=clock;
  c.clearRect(L-2,T-2,spanX+4,spanY+4);
@@ -601,6 +658,7 @@ function updateText(){
  header.style.opacity=mark;header.style.transform='translateY('+((1-mark)*-8)+'px)';
  wishes.style.opacity=words;wishes.style.transform='translateY('+((1-words)*10)+'px)';
  label.style.opacity=opening;
+ if(scene)scene.story.style.opacity=opening;
  prompt.style.opacity=wanted?fade(.84,1,p):opening;
 }
 function tick(now){
@@ -636,9 +694,11 @@ function setState(on){
  wanted=on;
  prompt.innerHTML=on?'다시 누르면 별이 흩어집니다':intro;
  touch.setAttribute('aria-pressed',String(on));
- touch.setAttribute('aria-label',on?'별 흩뜨리기':'양자리의 별을 모아 새해 인사 열기');
+ touch.setAttribute('aria-label',on?'별 흩뜨리기':scene?'밤하늘의 별을 모아 새해 인사 열기':'양자리의 별을 모아 새해 인사 열기');
  wishes.setAttribute('aria-hidden',String(!on));header.setAttribute('aria-hidden',String(!on));
- label.setAttribute('aria-hidden',String(on));updateText();
+ label.setAttribute('aria-hidden',String(on));
+ if(scene)scene.story.setAttribute('aria-hidden',String(on));
+ updateText();
  if(!raf)start()
 }
 touch.addEventListener('click',()=>setState(!wanted));
@@ -647,5 +707,8 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){cancelAnimationFrame(raf);raf=0}else start()
 });
 if(motion.addEventListener)motion.addEventListener('change',start);
+if(scene)window.addEventListener('hashchange',()=>{
+ scene.select();progress=speed=run=0;prepare(0);pair();setState(false);paint()
+});
 resize();prepare(0);pair();setState(false);paint();
 })();
