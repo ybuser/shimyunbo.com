@@ -394,7 +394,7 @@ function glyph(x,y,k,g,sz=19.45){
  c.drawImage(atlas,32*g,32*k,32,32,x-sz*.5,y-sz*.5,sz,sz)
 }
 const main=$('main');
-let scale=1,L=0,T=0,R=1000,B=805,spanX=0,spanY=0;
+let scale=1,cssUnit=1,L=0,T=0,R=1000,B=805,spanX=0,spanY=0;
 function resize(){
  const ratio=min(2.65,window.devicePixelRatio||1);
  const rect=field.getBoundingClientRect(),outer=main.getBoundingClientRect(),s=rect.width/1000;
@@ -404,7 +404,7 @@ function resize(){
  b.drawImage(nebula,(w-tw)*.5,(h-th)*.43,tw,th);
  const d=min(ratio,sqrt(3200000/(outer.width*outer.height)));
  canvas.width=Math.round(outer.width*d);canvas.height=Math.round(outer.height*d);
- scale=s*d;L=(outer.left-rect.left)/s;T=(outer.top-rect.top)/s;
+ cssUnit=s;scale=s*d;L=(outer.left-rect.left)/s;T=(outer.top-rect.top)/s;
  spanX=outer.width/s;spanY=outer.height/s;R=L+spanX;B=T+spanY;
  c.setTransform(scale,0,0,scale,-L*scale,-T*scale);
 }
@@ -414,6 +414,7 @@ const rng=generator(172909),N=1050;
 const stars=Array.from({length:3000},(_,i)=>{
  const a=rng(),b=rng(),q=rng(),r=rng(),p=TAU*rng();
  return {i,a,b,q,r,p,size:i<4?[19,34,24,17][i]:1.02+5.28*q**6,ink:r>.83?29:27,
+    depth:.32+1.75*q*q*q,ox:0,oy:0,edge:1,visibility:1,
     delay:0,end:0,cell:null,bend:(rng()-.43)*1.075};
 });
 const track=Array.from({length:220},()=>[rng(),rng(),rng(),rng()]);
@@ -504,10 +505,43 @@ function dial(t,p){
  });
  c.restore()
 }
+// Keep the same sky particles until they actually become letters. Only wrap
+// stars when the sky is idle so an edge crossing cannot reroute a flying glyph.
+function trackSky(p){
+ const pan=scene&&scene.pan;
+ if(!pan){
+  if(sky.style.transform)sky.style.transform='';
+  return
+ }
+ const drift=1-fade(.08,.72,p);
+ if(drift>0){
+  const px=cssUnit*.12*drift;
+  sky.style.transform='translate3d('+pan.x*px+'px,'+pan.y*px+'px,0) scale('+(1+.06*drift)+')'
+ }else if(sky.style.transform)sky.style.transform='';
+ if(p===1)return;
+ for(let i=0;i<N;i++){
+  const a=stars[i];
+  if(a.src)continue;
+  const sx=a.a*spanX+pan.x*a.depth,sy=a.b*spanY+pan.y*a.depth;
+  if(p===0||a.viewW!==spanX||a.viewH!==spanY){
+   a.ox=spanX*floor(sx/spanX);a.oy=spanY*floor(sy/spanY);
+   a.viewW=spanX;a.viewH=spanY
+  }
+  const x=sx-a.ox,y=sy-a.oy;
+  a.sx=L+x;a.sy=T+y;
+  a.edge=fade(0,38,min(x,spanX-x,y,spanY-y));
+  // Soften the star field behind the stationary type and the nameplate.
+  const h=y/spanY;
+  const clear=fade(.15,.25,h)*(1-fade(.585,.652,h));
+  const tag=fade(134,55,abs(a.sy-(T+.405*spanY+229)))*fade(570,685,a.sx)*(1-fade(877,958,a.sx));
+  a.visibility=(.31+.69*clear)*(1-.83*tag)
+ }
+}
 function travel(a,u){
  const i=a.i,v=a.cell,x=v.x,y=v.y;
  let ax=a.src?a.src.x:i<4?aries[i][0]:L+a.a*spanX;
  let ay=a.src?T+spanY*.405+a.src.y:i<4?aries[i][1]+55:T+a.b*spanY;
+ if(scene&&scene.pan&&!a.src&&i<N){ax=a.sx;ay=a.sy}
  if(scene&&scene.ring&&!a.src&&i<N){
   const dx=ax-500,dy=ay-(T+spanY*.405);
   if(dx*dx+dy*dy<250*250){
@@ -538,8 +572,10 @@ function gather(p,t){
   const k=principal?(i===1?29:27):a.ink;
   const pulse=.77+.23*sin(t*1.87+a.p);
   const lightUp=i>=N?fade(0,.37,u):1;
-  const shine=lightUp*lerp((principal?1:.35+.42*a.q)*pulse,1,fade(.02,.6,u));
-  const sz=a.size*(.84+.16*pulse),r=lerp(sz,6.5,e);
+  const fieldStar=scene&&scene.pan&&!a.src&&i<N;
+  const contrast=fieldStar?lerp(a.edge*a.visibility,1,fade(0,.32,u)):1;
+  const shine=contrast*lightUp*lerp((principal?1:.35+.42*a.q)*pulse,1,fade(.02,.6,u));
+  const sz=a.size*(.84+.16*pulse)*(fieldStar?1+.14*a.q*(1-e):1),r=lerp(sz,6.5,e);
   // The tail is the preceding point on this star's actual curved path.
   if(u>0&&u<.94&&(principal||a.q>.898)){
    const tail=travel(a,unit(u+(speed<0?1:-1)*(principal?.049:.032)));
@@ -638,7 +674,8 @@ function highlight(p){
 // visible on a phone. Source positions are shared by the sky and the ram.
 function createComet(){
  const story=$('#story'),rnd=generator(20270210);
- const points=[];
+ const points=[],pan={x:0,y:0};
+ const title=label.innerHTML,caption=story.innerHTML;
  let time=0,x,y,roll,size;
  const spread=()=>rnd()+rnd()+rnd()-1.5;
  function point(band,u,v,r,alpha,k,g=-1){
@@ -660,8 +697,8 @@ function createComet(){
  function select(){
   time=0;
   for(const a of stars)a.src=points[a.i]||null;
-  label.innerHTML='<span>2P / ENCKE</span>돌아온 혜성';
-  story.innerHTML='2027년 1월이 저물 무렵,<br>서쪽 하늘에 작은 혜성이 돌아옵니다.';
+  label.innerHTML=title;
+  story.innerHTML=caption;
   advance(0)
  }
  function advance(dt){
@@ -669,7 +706,10 @@ function createComet(){
   // A tilted, foreshortened pass, with a continuous arc on the far side.
   const m=1.04+time*TAU/23.8,phase=m+.21*sin(m)+.022*sin(2*m);
   const a=cos(phase),b=sin(phase);
-  x=402+211*a+46*b; y=-28-122*a+103*b;
+  // Share one trajectory across the tracked head, the stars and distant sky.
+  // The camera takes some of the motion, leaving the comet free to drift.
+  pan.x=-211*a-46*b;pan.y=122*a-103*b;
+  x=430-.68*pan.x;y=-21-.68*pan.y;
   size=.883+.112*b-.029*a;
   roll=-.634-.174*a-.055*b;
   const ca=cos(roll)*size,sa=sin(roll)*size;
@@ -740,7 +780,7 @@ function createComet(){
   dot(638,ty,14,29);
   c.restore()
  }
- return {select,advance,story,shine,draw}
+ return {select,advance,story,shine,draw,pan}
 }
 
 let progress=0,speed=0,wanted=false,run=0,last=-1,raf=0,clock=0;
@@ -760,6 +800,7 @@ function paint(){
  const p=progress,t=clock;
  c.clearRect(L-2,T-2,spanX+4,spanY+4);
  if(p===1)prepare(run);
+ trackSky(p);
  skyAfter(t,p);
  if(p<.255)dial(t,p);
  if(p>.18){
