@@ -13,7 +13,7 @@
 <meta property="og:title" content="2027 새해 복 많이 받으세요">
 <meta property="og:description" content="정미년, 붉은 양의 해에 새해 인사를 드립니다. 심윤보 올림">
 <meta property="og:url" content="https://shimyunbo.com/ko/2027/">
-<meta property="og:image" content="https://shimyunbo.com/ko/2027/starlight.png">
+<meta property="og:image" content="https://shimyunbo.com/ko/2027/starprint.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="icon" href="data:,">
@@ -37,7 +37,6 @@ header{opacity:0;position:relative}
 .caption{display:flex;align-items:center;justify-content:center;gap:13px;font:500 clamp(14px,2vh,18px)/1.6 var(--sans);letter-spacing:.15em;color:var(--soft)}
 .caption:before,.caption:after{content:'';width:32px;height:1px;background:linear-gradient(90deg,transparent,#dbb378)}
 .caption:after{transform:rotate(180deg)}
-.year{font:400 clamp(52px,calc(var(--high) * .104),106px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:.067em;margin:3px -.067em 0 0;background:linear-gradient(#fff4d4 22%,#edcd89 75%,#e3ae65);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-variant-numeric:lining-nums}
 #field{position:relative;flex:none;width:var(--width);height:calc(var(--width)*.805)}
 #label{position:absolute;left:50%;top:-12%;transform:translateX(-50%);font-size:clamp(22px,3.2vh,32px);font-weight:500;letter-spacing:.29em;padding-left:.29em;color:#fff1cd;white-space:nowrap}
 #label span{font:500 11px/2 var(--sans);display:block;letter-spacing:.49em;color:#f0cc91;padding-left:.1em}
@@ -57,12 +56,10 @@ footer{font-size:clamp(16px,2.25vh,20px);letter-spacing:.18em;color:#f2d39e}
  #wishes p{font-size:16px;line-height:1.58;margin:8px 0}
  #touch{margin-top:0;min-height:44px}
  .caption{font-size:14px}
- .year{font-size:clamp(42px,8vh,58px)}
  #label{top:-13%}
 }
 @media(max-height:575px){
  body{--width:min(96vw,calc(var(--high)*.465))}
- header .year{font-size:39px}
  h1{font-size:22px}
  #wishes p{line-height:1.5}
  #label{top:-18%;font-size:18px}
@@ -74,7 +71,6 @@ footer{font-size:clamp(16px,2.25vh,20px);letter-spacing:.18em;color:#f2d39e}
 @media(max-width:340px){#wishes p{font-size:15.5px}}
 #art{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 header,#wishes,#label{text-shadow:0 1px 14px #0007}
-header .year{text-shadow:none}
 #touch[aria-pressed=true] #prompt {font-size:15px}
 main{min-height:max(510px,var(--high))}
 #label{top:8.2%;letter-spacing:.045em;padding-left:.045em;font-size:clamp(24px,3.7vh,38px);text-shadow:0 2px 20px #000b}
@@ -86,6 +82,14 @@ main{min-height:max(510px,var(--high))}
 #prompt{top:81.5%}
 @media(max-height:650px){#label{top:6.2%;font-size:21px}#label span{margin-bottom:.22em}#prompt{padding:11px 19px}#story{font-size:15.5px}}
 @media(max-width:340px){#locator{font-size:14px}}
+.year{margin:clamp(6px,1vh,12px) auto 2px;display:table;text-shadow:none}
+.year pre{font:bold clamp(7px,min(2.55vw,calc(var(--high)*.0116)),14px)/.9 'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:0;white-space:pre;text-align:left;margin:0;color:#ffde96;font-variant-ligatures:none}
+@supports(-webkit-background-clip:text){
+ .year pre{background:linear-gradient(170deg,#fff6de 14%,#ffe4ab 44%,#edaf53 98%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+}
+.twinkle{margin-right:2px;font:700 11px/.68 monospace;letter-spacing:0;white-space:pre;color:#ffdfa0;text-shadow:0 0 8px #ffb03b9c}
+#touch:focus-visible #prompt{outline:2px solid #e4c48b;outline-offset:3px}
+#touch:focus-visible .twinkle{outline:none}
 </style>
 
 </head>
@@ -96,20 +100,31 @@ main{min-height:max(510px,var(--high))}
   <canvas id="art" aria-hidden="true"></canvas>
   <header>
     <p class="caption">정미년 · 붉은 양의 해</p>
-    <div class="year">2027</div>
+    <div class="year" role="img" aria-label="2027년"><pre aria-hidden="true">  +%#@@#%+     :#%@@%#:     +%#@@#%+    :@@@@@@@@@.
+ #@#    %@#   .%%+  +%%.   #@#    %@#   #*     +@# 
+:@@     +@@.  #@:    :@#  :@@     +@@. *:     +@#  
+ **     *@@  +@@      @@+  **     *@@        .@%   
+       :@@+  %@#      #@%        :@@+        %@:   
+      *@@+   %@#      #@%       *@@+        *@@    
+    :%@#:    +@@      @@+     :%@#:         @@*    
+   #@%:    *  #@:    :@#     #@%:    *     :@@:    
+ *@#:   .+@#  .%%+  +%%.   *@#:   .+@#     *@%     
+.@@@@@@@@@%    :#%@@%#:   .@@@@@@@@@%      #@*     </pre></div>
   </header>
   <div id="field"></div>
   <div id="label"><span>2P / ENCKE</span>돌아온 혜성</div>
-  <div id="locator">앵케 혜성</div>
-  <p id="story">2027년 1월 말, 서쪽 하늘에 돌아올 혜성은<br>맨눈으로 보기 어렵다고 합니다.<br>함께 보고 싶어 미리 그려 보았습니다.</p>
+  <div id="locator">엥케 혜성</div>
+  <p id="story">엥케 혜성은 약 3년 4개월마다<br>태양 곁으로 돌아오는 작은 혜성입니다.</p>
   <div id="wishes" aria-live="polite" aria-hidden="true">
     <h1>새해 복 많이 받으세요</h1>
     <p>밤하늘에 별이 하나둘 켜지듯<br>반가운 소식이 자주 찾아오고,<br>늘 건강하고 평안하시길 기원합니다.</p>
     <footer>심윤보 올림</footer>
   </div>
   <button type="button" id="touch" aria-pressed="false">
-    <span id="prompt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 2Q11 12 19 13Q11 14 10 24Q9 14 1 13Q9 12 10 2M19 0Q19 5 23 5Q19 6 19 10Q18 6 15 5Q18 5 19 0" fill="currentColor"/></svg>혜성을 터치해 보세요</span>
+    <span id="prompt"><span class="twinkle" aria-hidden="true"> | 
+-*-
+ | </span>혜성을 터치해 보세요</span>
   </button>
   <noscript>2027 정미년, 새해 복 많이 받으세요. 늘 건강하시고 평안하시길 바랍니다. 심윤보 올림</noscript>
 </main>
-<script src="/ko/2027/ram.js?v=follow2"></script></body></html>
+<script src="/ko/2027/ram.js?v=scope3"></script></body></html>

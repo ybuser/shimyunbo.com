@@ -18,13 +18,9 @@ const aries=[[42.496,27.261],[31.793,23.463],[28.660,20.808],[28.383,19.294]].ma
 });
 
 const starNames=['41 Ari','α','β','γ'];
-function spark(ctx,x,y,r,paint='#ffebbd',turn=0){
- ctx.beginPath();
- for(let i=0;i<8;i++){
-  const a=i*PI/4+turn,d=i%2?r*.155:r;
-  ctx.lineTo(x+d*cos(a),y+d*1.21*sin(a))
- }
- ctx.fillStyle=paint;ctx.fill()
+function spark(ctx,x,y,r,paint='#ffebbd'){
+ const i=palette.indexOf(paint);
+ mark(x,y,i>=0?i:paint[2]==='f'?26:28,5,4.1*r)
 }
 function halo(ctx,x,y,r,color){
  const g=ctx.createRadialGradient(x,y,0,x,y,r);
@@ -79,7 +75,7 @@ const palette=[
  '#91452e','#b26733','#d4873e','#eca044','#febb53','#ffd171','#ffe593','#ffefb2','#fff8d1','#fffde6',
  '#260f29','#4a1530','#7e1e36','#bb5639','#fffdea','#b9dfff','#d3e5ff','#ffe6b0'
 ];
-const chars='.:-=o*x%0#@8$1/;o^';
+const chars='.:-=o*x%0#@8$1/;o^+|';
 let proj, yaw, tilt,feet,headPos;
 function camera(t){
  yaw=.621+.442*sin(.79*t-.52)+.066*sin(1.58*t-.98);
@@ -393,6 +389,29 @@ function dot(x,y,r,k){c.drawImage(lights,k*48,0,48,48,x-r,y-r,r*2,r*2)}
 function glyph(x,y,k,g,sz=19.45){
  c.drawImage(atlas,32*g,32*k,32,32,x-sz*.5,y-sz*.5,sz,sz)
 }
+// Each star is an upright ASCII mark. The brightest ones have a five-type
+// cross. Register punctuation by optical centre instead of text baseline.
+const plus=chars.indexOf('+'),bar=chars.indexOf('|');
+function mark(x,y,k,g,s){
+ const off=g===0?-.218:g===5?.135:g===1||g===6?-.062:0;
+ glyph(x,y+off*s,k,g,s)
+}
+function starlight(x,y,k,q,z){
+ if(q<.57){mark(x,y,k,0,(17+9*q)*z);return}
+ const g=q<.655?1:q<.69?6:q<.885?plus:5;
+ const size=(21+34*(q-.57))*z;
+ if(q>.89){
+  const alpha=c.globalAlpha;
+  c.globalAlpha=alpha*.23;dot(x,y,size*1.2,k);
+  c.globalAlpha=alpha;
+  if(q>.983){
+   const d=.41*size;
+   mark(x-d,y,k,2,.68*size);mark(x+d,y,k,2,.68*size);
+   mark(x,y-d*1.08,k,bar,.49*size);mark(x,y+d*1.08,k,bar,.49*size)
+  }
+ }
+ mark(x,y,k,g,size)
+}
 const main=$('main');
 let scale=1,cssUnit=1,L=0,T=0,R=1000,B=805,spanX=0,spanY=0;
 function resize(){
@@ -414,7 +433,7 @@ const rng=generator(172909),N=1050;
 const stars=Array.from({length:3000},(_,i)=>{
  const a=rng(),b=rng(),q=rng(),r=rng(),p=TAU*rng();
  return {i,a,b,q,r,p,size:i<4?[19,34,24,17][i]:1.02+5.28*q**6,ink:r>.83?29:27,
-    depth:.32+1.75*q*q*q,ox:0,oy:0,edge:1,visibility:1,
+    ox:0,oy:0,edge:1,visibility:1,
     delay:0,end:0,cell:null,bend:(rng()-.43)*1.075};
 });
 const track=Array.from({length:220},()=>[rng(),rng(),rng(),rng()]);
@@ -509,20 +528,12 @@ function dial(t,p){
 // stars when the sky is idle so an edge crossing cannot reroute a flying glyph.
 function trackSky(p){
  const pan=scene&&scene.pan;
- if(!pan){
-  if(sky.style.transform)sky.style.transform='';
-  return
- }
- const drift=1-fade(.08,.72,p);
- if(drift>0){
-  const px=cssUnit*.12*drift;
-  sky.style.transform='translate3d('+pan.x*px+'px,'+pan.y*px+'px,0) scale('+(1+.06*drift)+')'
- }else if(sky.style.transform)sky.style.transform='';
- if(p===1)return;
+ if(!pan||p===1)return;
  for(let i=0;i<N;i++){
   const a=stars[i];
   if(a.src)continue;
-  const sx=a.a*spanX+pan.x*a.depth,sy=a.b*spanY+pan.y*a.depth;
+  const sx=(a.chart?spanX*.5+a.chart.x:a.a*spanX)+pan.x;
+  const sy=(a.chart?spanY*.405+a.chart.y:a.b*spanY)+pan.y;
   if(p===0||a.viewW!==spanX||a.viewH!==spanY){
    a.ox=spanX*floor(sx/spanX);a.oy=spanY*floor(sy/spanY);
    a.viewW=spanX;a.viewH=spanY
@@ -533,8 +544,8 @@ function trackSky(p){
   // Soften the star field behind the stationary type and the nameplate.
   const h=y/spanY;
   const clear=fade(.15,.25,h)*(1-fade(.585,.652,h));
-  const tag=fade(134,55,abs(a.sy-(T+.405*spanY+229)))*fade(570,685,a.sx)*(1-fade(877,958,a.sx));
-  a.visibility=(.31+.69*clear)*(1-.83*tag)
+  const tag=fade(134,55,abs(a.sy-(T+.405*spanY+229)))*fade(516,595,a.sx)*(1-fade(877,958,a.sx));
+  a.visibility=(.24+.76*clear)*(1-.92*tag)
  }
 }
 function travel(a,u){
@@ -574,8 +585,9 @@ function gather(p,t){
   const lightUp=i>=N?fade(0,.37,u):1;
   const fieldStar=scene&&scene.pan&&!a.src&&i<N;
   const contrast=fieldStar?lerp(a.edge*a.visibility,1,fade(0,.32,u)):1;
-  const shine=contrast*lightUp*lerp((principal?1:.35+.42*a.q)*pulse,1,fade(.02,.6,u));
-  const sz=a.size*(.84+.16*pulse)*(fieldStar?1+.14*a.q*(1-e):1),r=lerp(sz,6.5,e);
+  const q=fieldStar&&a.chart?a.chart.q:a.q;
+  const shine=contrast*lightUp*lerp((principal?1:.35+.59*q)*pulse,1,fade(.02,.6,u));
+
   // The tail is the preceding point on this star's actual curved path.
   if(u>0&&u<.94&&(principal||a.q>.898)){
    const tail=travel(a,unit(u+(speed<0?1:-1)*(principal?.049:.032)));
@@ -589,17 +601,8 @@ function gather(p,t){
    scene.shine(a,x,y,pulse,e,letter)
   }else if(letter<1){
    c.globalAlpha=shine*(1-letter);
-   if(principal){
-    halo(c,x,y,3.9*r,i===1?'#ffb748':'#91caff');
-    spark(c,x,y,r*.86,'#ffdd97',.78+e);
-    spark(c,x,y,r*1.19,i===1?'#fff8cd':'#e8f6ff',e*1.7);
-    dot(x,y,r*.66,26)
-   }else if(a.q>.935){
-    dot(x,y,r*2.41,k);spark(c,x,y,r*1.14,'#fffbde',u*.36)
-   }else{
-    c.fillStyle=palette[k];const b=sz*(.9+.79*e);
-    c.fillRect(x-b*.5,y-b*.5,b,b)
-   }
+   const mag=max(1,.35/cssUnit);
+   starlight(x,y,k,principal?1:q,lerp(mag,1-e*.35,e))
   }
   if(letter>0){
    const k=u<.8?gold?19:28:u<.925?gold?20:9:v.k;
@@ -611,15 +614,20 @@ function gather(p,t){
 function skyAfter(t,p){
  // The dust appearing after assembly is a separate, more distant layer.
  if(p<.57)return;
+ // Ease the new field into a slower drift at the same position angle.
+ const follow=scene&&scene.pan;
+ const elapsed=.42*(run-.8*(1-exp(-run/.8)));
+ const dx=follow?scene.vx*elapsed/spanX:0,dy=follow?scene.vy*elapsed/spanY:0;
  for(let i=0;i<865;i++){
   const a=stars[i+117],life=fade(.57+a.r*.28,.79+a.r*.205,p);
   if(life<.001)continue;
-  const u=(a.a+.271+10-(run*(.004+a.q*.018))%1)%1;
-  const x=L+u*spanX,y=T+((a.b+.397)%1)*spanY;
-  const r=a.size*.83;
-  c.globalAlpha=life*(.44+.28*cos(t*1.49+a.p))*unit(min(u,1-u)*22);
-  if(a.q>.935){dot(x,y,r*2.6,a.ink);spark(c,x,y,r,'#ecf3ff')}
-  else{c.fillStyle=palette[a.ink];c.fillRect(x,y,r,r)}
+  const u=(a.a+1.271-(follow?dx:run*(.004+a.q*.018))%1)%1;
+  const h=(a.b+1.397-dy%1)%1;
+  const x=L+u*spanX,y=T+h*spanY;
+  const clear=fade(.22,.29,h)*(1-fade(.58,.67,h));
+  const center=1-fade(325,475,abs(x-500));
+  c.globalAlpha=life*(.48+.24*cos(t*1.49+a.p))*unit(min(u,1-u,h,1-h)*22)*(.6+.4*clear-.42*center*(1-clear));
+  starlight(x,y,a.ink,a.q,.85*max(1,.35/cssUnit))
  }
  c.globalAlpha=1
 }
@@ -634,8 +642,7 @@ function pathOfLight(t,p){
   if(!edge)continue;
   const rad=1.9+f*f*5;
   c.globalAlpha=strength*edge*(.16+.29*b+.13*sin(r*10+t*2));
-  dot(x,y,rad*1.48,f>.78?29:27);
-  if(f>.89)spark(c,x,y,rad*.75)
+  mark(x,y,f>.78?29:27,f>.89?5:f>.67?plus:0,11+1.4*rad)
  }
  // Contact sparks left at the hoof's takeoff position in world coordinates.
  for(let i=0;i<4;i++){
@@ -647,8 +654,7 @@ function pathOfLight(t,p){
    const y=.025+4*s*(1-s)*a*.47;
    const loc=projectPoint([x0-b*age*1.92,y,ft.side*.30+(d-.5)*s]);
    c.globalAlpha=strength*(1-s)*unit((loc[0]+48)/134);
-   dot(loc[0],loc[1],4+7*k,k>.6?17:7);
-   if(j%4===0)spark(c,loc[0],loc[1],6*k)
+   mark(loc[0],loc[1],k>.6?17:7,j%4===0?5:k>.62?plus:0,14+11*k)
   }
  }
  c.globalAlpha=1
@@ -676,7 +682,47 @@ function createComet(){
  const story=$('#story'),rnd=generator(20270210);
  const points=[],pan={x:0,y:0};
  const title=label.innerHTML,caption=story.innerHTML;
- let time=0,x,y,roll,size;
+ // JPL Horizons, geocentre, 2027-01-24 00:00 UT, 2P/Encke.
+ // An east-left, north-up field. dRA*cos(dec), dDec are arcsec/hour.
+ // Exaggerate the instantaneous velocity for a short animated greeting.
+ const deg=PI/180, plate=134, hoursPerSecond=18;
+ const vx=82.6760*plate*hoursPerSecond/3600,vy=75.0152*plate*hoursPerSecond/3600;
+ const x0=480,y0=-15,lag=1.55;
+ // Project the antisolar direction from apparent coordinates, independent
+ // of the comet's proper motion. The broad dust fan curves to the rear.
+ const dRA=(20+24/60+15.73/3600-22-18/60-58.31/3600)*15*deg;
+ const sunDec=-(19+18/60+43.7/3600)*deg,headDec=-(1+15/60+59.5/3600)*deg;
+ const east=cos(sunDec)*sin(dRA);
+ const north=cos(headDec)*sin(sunDec)-sin(headDec)*cos(sunDec)*cos(dRA);
+ const roll=Math.atan2(north,east),size=.98;
+ // Selected Aquarius stars [ICRS RA, Dec, V] near the initial field.
+ // Gnomonic projection about the astrometric (J2000) comet position.
+ const ra0=(22+17/60+35.11/3600)*15*deg,dec0=-(1+24/60+5.9/3600)*deg;
+ const fieldStars=[
+  [331.44596,-0.31983,2.95],
+  [337.2075,-0.02006,3.65],
+  [335.41375,-1.38736,3.86],
+  [334.20821,-7.78325,4.17],
+  [330.82846,-2.15533,4.74],
+  [336.31921,1.37739,4.8],
+  [331.19763,-0.90625,5.29],
+  [335.04963,-7.82111,5.35],
+  [330.81846,-6.52242,5.55],
+  [334.27708,-5.38722,5.75],
+  [336.02863,-4.837,5.79],
+  [335.88396,-7.19444,5.92],
+  [332.64042,-4.26686,5.98],
+  [334.14029,-1.59636,6.16],
+  [332.58792,-3.89397,6.28],
+  [333.18288,-4.72058,6.39],
+  [334.51792,-0.23753,6.39]
+ ].map(([ra,d,mag])=>{
+  const a=ra*deg-ra0,b=d*deg,dx=cos(b)*sin(a);
+  const dy=cos(dec0)*sin(b)-sin(dec0)*cos(b)*cos(a);
+  const f=plate/deg/(sin(dec0)*sin(b)+cos(dec0)*cos(b)*cos(a));
+  return {x:x0-dx*f-500,y:y0-dy*f,q:1.025-.049*(mag-2.95)}
+ });
+ let time=0,x,y;
  const spread=()=>rnd()+rnd()+rnd()-1.5;
  function point(band,u,v,r,alpha,k,g=-1){
   points.push({band,u,v,r,alpha,k,g,seed:rnd(),x:0,y:0,
@@ -696,22 +742,21 @@ function createComet(){
  }
  function select(){
   time=0;
-  for(const a of stars)a.src=points[a.i]||null;
+  for(const a of stars){
+   a.src=points[a.i]||null;
+   a.chart=fieldStars[a.i-points.length]||null
+  }
   label.innerHTML=title;
   story.innerHTML=caption;
   advance(0)
  }
  function advance(dt){
   time+=dt;
-  // A tilted, foreshortened pass, with a continuous arc on the far side.
-  const m=1.04+time*TAU/23.8,phase=m+.21*sin(m)+.022*sin(2*m);
-  const a=cos(phase),b=sin(phase);
-  // Share one trajectory across the tracked head, the stars and distant sky.
-  // The camera takes some of the motion, leaving the comet free to drift.
-  pan.x=-211*a-46*b;pan.y=122*a-103*b;
-  x=430-.68*pan.x;y=-21-.68*pan.y;
-  size=.883+.112*b-.029*a;
-  roll=-.634-.174*a-.055*b;
+  // Acquire, then guide. One rigid translation for every field star.
+  // Subtracting the two tracks always gives (vx,vy) * time.
+  const residual=lag*(1-exp(-time/2.7));
+  pan.x=-vx*(time-residual);pan.y=-vy*(time-residual);
+  x=x0+vx*residual;y=y0+vy*residual;
   const ca=cos(roll)*size,sa=sin(roll)*size;
   for(const q of points){
    const {band,u,v,seed}=q;
@@ -734,8 +779,8 @@ function createComet(){
   const light=q.alpha*(q.band?q.fade:1)*(.67+.33*pulse);
   const r=lerp(q.r*size,8,e);
   c.globalAlpha=(1-letter)*lerp(light,.94,fade(.001,.25,e));
-  if(q.g>=0)glyph(X,Y,q.k,q.g,1.69*r);
-  else dot(X,Y,r,q.k)
+  const g=q.g>=0?q.g:a.i<4?5:q.seed<.68?0:plus;
+  mark(X,Y,q.k,g,(g===0?2.11:1.69)*r)
  }
  function tail(length,width,bend,color,opacity){
   const grad=c.createLinearGradient(0,0,length,0);
@@ -770,7 +815,7 @@ function createComet(){
   c.globalAlpha=alpha*.96;halo(c,0,0,38,'#dffff7');dot(0,0,14,26);
   c.restore();
   // Meet a stationary nameplate at a stable elbow, even on resize.
-  const tx=588,ty=229,angle=Math.atan2(ty-y,tx-x),r=size*63;
+  const tx=611,ty=229,angle=Math.atan2(ty-y,tx-x),r=size*63;
   const dx=cos(angle),dy=sin(angle);
   c.lineWidth=2;c.lineCap='round';c.strokeStyle='#ffe7b1';
   c.globalAlpha=alpha*.73;
@@ -780,7 +825,7 @@ function createComet(){
   dot(638,ty,14,29);
   c.restore()
  }
- return {select,advance,story,shine,draw,pan}
+ return {select,advance,story,shine,draw,pan,vx,vy}
 }
 
 let progress=0,speed=0,wanted=false,run=0,last=-1,raf=0,clock=0;
@@ -859,7 +904,7 @@ function setState(on){
  const isComet=scene&&scene===cometScene;
  prompt.innerHTML=on?'다시 누르면 별이 흩어집니다':isComet?intro:intro.replace('혜성을 터치해 보세요','밤하늘을 눌러 보세요');
  touch.setAttribute('aria-pressed',String(on));
- touch.setAttribute('aria-label',on?'별 흩뜨리기':isComet?'앵케 혜성을 터치해 새해 인사 열기':scene?'밤하늘의 별을 모아 새해 인사 열기':'양자리의 별을 모아 새해 인사 열기');
+ touch.setAttribute('aria-label',on?'별 흩뜨리기':isComet?'엥케 혜성을 터치해 새해 인사 열기':scene?'밤하늘의 별을 모아 새해 인사 열기':'양자리의 별을 모아 새해 인사 열기');
  wishes.setAttribute('aria-hidden',String(!on));header.setAttribute('aria-hidden',String(!on));
  label.setAttribute('aria-hidden',String(on));
  if(locator)locator.setAttribute('aria-hidden',String(on));
