@@ -73,9 +73,10 @@ const Z=new Float32Array(W*H),lum=new Float32Array(W*H),mat=new Uint8Array(W*H),
 const palette=[
  '#841033','#a00f39','#bc1237','#df183b','#f5273e','#ff4246','#ff5c54','#ff8064','#ff9b72','#ffb687','#ffd5a3','#fff0c3',
  '#91452e','#b26733','#d4873e','#eca044','#febb53','#ffd171','#ffe593','#ffefb2','#fff8d1','#fffde6',
- '#260f29','#4a1530','#7e1e36','#bb5639','#fffdea','#b9dfff','#d3e5ff','#ffe6b0'
+ '#260f29','#4a1530','#7e1e36','#bb5639','#fffdea','#b9dfff','#d3e5ff','#ffe6b0',
+ '#f5fff6','#abffdc','#5effc1','#52d4bd','#6ee8fd','#a4eaff','#71b4ff','#c5d1ff','#ffebb9'
 ];
-const chars='.:-=o*x%0#@8$1/;o^+|';
+const chars='.:-=o*x%0#@8$1/;o^+|~';
 let proj, yaw, tilt,feet,headPos;
 function camera(t){
  yaw=.621+.442*sin(.79*t-.52)+.066*sin(1.58*t-.98);
@@ -412,6 +413,52 @@ function starlight(x,y,k,q,z){
  }
  mark(x,y,k,g,size)
 }
+// Bright stars have a core, pairs of dash and bar glyphs and tiny tips.
+// No star sprites or strokes. All characters stay upright while tracking.
+// Diffuse only the light of the type itself. Cache a soft impression of
+// each letter, and reuse it for the comet and the brightest stars.
+const glowSheet=makeCanvas(64*chars.length,64*(palette.length-26));
+const glowInk=glowSheet.getContext('2d');
+glowInk.font='bold 25px monospace';
+glowInk.textAlign='center';glowInk.textBaseline='middle';
+glowInk.shadowBlur=14;glowInk.shadowOffsetX=glowSheet.width;
+for(let k=26;k<palette.length;k++){
+ glowInk.shadowColor=palette[k];
+ for(let i=0;i<chars.length;i++){
+  glowInk.fillText(chars[i],32+i*64-glowSheet.width,32+64*(k-26))
+ }
+}
+function bloom(x,y,k,g,s,factor){
+ const alpha=c.globalAlpha;
+ c.globalAlpha=alpha*factor;
+ c.drawImage(glowSheet,64*g,64*(k-26),64,64,x-1.5*s,y-1.5*s,3*s,3*s);
+ c.globalAlpha=alpha
+}
+function skyType(x,y,k,q,z,pulse){
+ const s=z*(24+20*unit((q-.58)*2.1));
+ if(q<.58){mark(x,y,k,q<.455?0:1,(19+9*q)*z);return}
+ if(q<.954){
+  if(q>.86)bloom(x,y,k,5,s,.64);
+  mark(x,y,k,q<.66?6:q<.79?plus:5,q<.79?s*.89:s);
+  return
+ }
+ const a=c.globalAlpha,bright=q>.984,ray=s*(bright?.485:.392);
+ bloom(x,y,k,5,s*1.3,.85);
+ c.globalAlpha=a*(bright?.95:.72)*(.59+.41*pulse);
+ mark(x-ray,y,k,2,.69*s);mark(x+ray,y,k,2,.69*s);
+ mark(x,y-ray,k,bar,s*.51);mark(x,y+ray,k,bar,s*.51);
+ if(bright){
+  c.globalAlpha=a*(.42+.43*pulse);
+  for(const i of [-1,1]){
+   mark(x,y+ray*1.94*i,k,1,s*.49);
+   mark(x+ray*1.83*i,y,k,0,s*.54);
+   mark(x+ray*.8*i,y-ray*.82,k,0,s*.49);
+   mark(x+ray*.8*i,y+ray*.82,k,0,s*.49)
+  }
+ }
+ c.globalAlpha=a;
+ mark(x,y,k===29?29:26,5,s*(bright?1.28:1))
+}
 const main=$('main');
 let scale=1,cssUnit=1,L=0,T=0,R=1000,B=805,spanX=0,spanY=0;
 function resize(){
@@ -545,7 +592,7 @@ function trackSky(p){
   const h=y/spanY;
   const clear=fade(.15,.25,h)*(1-fade(.585,.652,h));
   const tag=fade(134,55,abs(a.sy-(T+.405*spanY+229)))*fade(516,595,a.sx)*(1-fade(877,958,a.sx));
-  a.visibility=(.24+.76*clear)*(1-.92*tag)
+  a.visibility=(.2+.8*clear)*(1-.92*tag)*scene.contrast(a.sx,y-.405*spanY)
  }
 }
 function travel(a,u){
@@ -602,7 +649,8 @@ function gather(p,t){
   }else if(letter<1){
    c.globalAlpha=shine*(1-letter);
    const mag=max(1,.35/cssUnit);
-   starlight(x,y,k,principal?1:q,lerp(mag,1-e*.35,e))
+   if(fieldStar)skyType(x,y,k,q,lerp(mag,1-e*.55,e),pulse);
+   else starlight(x,y,k,principal?1:q,lerp(mag,1-e*.35,e))
   }
   if(letter>0){
    const k=u<.8?gold?19:28:u<.925?gold?20:9:v.k;
@@ -723,22 +771,40 @@ function createComet(){
   return {x:x0-dx*f-500,y:y0-dy*f,q:1.025-.049*(mag-2.95)}
  });
  let time=0,x,y;
- const spread=()=>rnd()+rnd()+rnd()-1.5;
- function point(band,u,v,r,alpha,k,g=-1){
-  points.push({band,u,v,r,alpha,k,g,seed:rnd(),x:0,y:0,
-   start:band===0?.008:.014+.153*u})
+ // Sample the gas envelope and the two tails on the same upright type
+ // grid. One cell is one source for the ram, including the outer dust.
+ const co=cos(roll),si=sin(roll);
+ const cells=[],step=15.6,lineHeight=22.1;
+ const bell=(a,w)=>exp(-(a*a)/(2*w*w));
+ for(let j=-22;j<=8;j++)for(let i=-34;i<=9;i++){
+  const dx=i*step,dy=j*lineHeight,u=dx*co+dy*si,v=dy*co-dx*si;
+  const seed=rnd(),r=Math.hypot(u*.95,v),f=max(0,u/575);
+  const head=1.32*bell(r,42)+.18*bell(r-60,17);
+  // The ion tail is straight. The fainter dust fans toward the orbital trail.
+  const jet=fade(2,90,u)*(1-fade(188,596,u));
+  const fan=fade(22,120,u)*(1-fade(138,495,u));
+  const spine=bell(v,12+5*f);
+  const wisp=bell(v+24+52*f,7+2*f);
+  const dust=bell(v-26-142*f*f,10+4*f);
+  const mist=bell(v-53-234*f*f,8+5*f);
+  const gas=jet*(.94*spine+.53*wisp+.074*bell(v,45+15*f));
+  const dustLight=fan*(.66*dust+.32*mist+.056*bell(v-99*f*f,51));
+  const glow=max(head,gas,dustLight);
+  if(glow<.008)continue;
+  const type=head>=max(gas,dustLight)?0:gas>=dustLight?1:2;
+  const rank=glow*(type===0?.83+.34*seed:.52+.81*seed);
+  cells.push({dx,dy,u,seed,r,f,type,rank})
  }
- // Four leading points, including the bright condensation at the centre.
- point(0,0,0,13,1,26);point(0,4,-1,8,.94,28);
- point(0,-6,5,7,.84,26);point(0,8,5,6,.81,27);
- for(let i=0;i<135;i++){
-  const a=TAU*rnd(),r=5+62*rnd()**1.36;
-  point(0,r*cos(a)+r*.22,r*sin(a)*.89,3+6*rnd(),(.28+.57*rnd())*(1-r/75),rnd()<.5?28:27,i%4? -1:5)
- }
- for(let i=0;i<272;i++){
-  // Narrow ion tail and a fainter, gently curved dust component.
-  const dust=i%3===0;
-  point(dust?2:1,rnd(),spread(),3.3+7.7*rnd(),.34+.54*rnd(),dust?29:27,i%3? -1:i%2?5:1)
+ // Reserve the nucleus for the first glyph, which unspools into a horn.
+ cells.sort((a,b)=>!a.r?-1:!b.r?1:b.rank-a.rank);
+ for(const a of cells.slice(0,411)){
+  const {dx,dy,type,r,f,seed,rank,u}=a;
+  const density=unit(rank);
+  const face='..:++*ox%#@@';
+  const k=type===0?(r<27?30:r<41?31:r<71?32:33):type===1?(seed<.27?35:u>345?36:34):(seed>.34?38:37);
+  const g=chars.indexOf(face[Math.round((face.length-1)*density)]);
+  points.push({dx,dy,k,g,seed,u,type,r,rank,x:0,y:0,
+    start:type===0?.01+.05*unit(r/99):.03+.16*f})
  }
  function select(){
   time=0;
@@ -757,65 +823,47 @@ function createComet(){
   const residual=lag*(1-exp(-time/2.7));
   pan.x=-vx*(time-residual);pan.y=-vy*(time-residual);
   x=x0+vx*residual;y=y0+vy*residual;
-  const ca=cos(roll)*size,sa=sin(roll)*size;
+  // Propagate a crest of dense type outwards. Keep the nucleus locked
+  // and preserve character alignment, even as the wisps undulate.
   for(const q of points){
-   const {band,u,v,seed}=q;
-   let px=u,py=v;
-   if(band===0){
-    const r=.19*sin(.6*time+TAU*seed);
-    px=u*cos(r)-v*sin(r);py=v*cos(r)+u*sin(r)
-   }else{
-    const dust=band===2;
-    const f=(u+time*(dust?.072:.145)*(1+.33*seed))%1;
-    px=10+(dust?347:464)*f;
-    py=(dust?56*f*f:4*f*sin(f*11-2*time))+v*(dust?15+46*f:9+18*f);
-    q.fade=(1-f**1.7)*fade(0,.08,f)
+   const {u,seed,type,rank,r}=q;
+   const wave=sin(.039*u-time*(type===2?2.4:4)+seed*.52);
+   const bend=type?fade(40,280,u)*(type===1?4:7)*sin(u*.028-time*1.8+type):0;
+   const loose=(1-fade(.036,.31,rank));
+   const drift=seed*TAU+time*(.9+seed);
+   q.x=x+q.dx-si*bend+loose*7*cos(drift);
+   q.y=y+q.dy+co*bend+loose*9*sin(drift);
+
+   const shimmer=type?.86+.14*wave:.94+.06*cos(time*2.4-.06*r);
+   q.light=unit(.062+rank*2.04)*shimmer;
+   if(type){
+    const face=type===1?'.:-~+*=*x#%':'.:*+*o**x';
+    const level=unit(rank*(1+.28*wave));
+    q.g=chars.indexOf(face[Math.round(level*(face.length-1))])
    }
-   q.x=x+ca*px-sa*py;q.y=y+sa*px+ca*py
   }
  }
  function shine(a,X,Y,pulse,e,letter){
   const q=a.src;
-  const light=q.alpha*(q.band?q.fade:1)*(.67+.33*pulse);
-  const r=lerp(q.r*size,8,e);
-  c.globalAlpha=(1-letter)*lerp(light,.94,fade(.001,.25,e));
-  const g=q.g>=0?q.g:a.i<4?5:q.seed<.68?0:plus;
-  mark(X,Y,q.k,g,(g===0?2.11:1.69)*r)
+  c.globalAlpha=(1-letter)*lerp(q.light*(.88+.12*pulse),.96,fade(.001,.24,e));
+  const s=lerp(30.1,20,e);
+  if(q.rank>.13&&e<.6)bloom(X,Y,q.k,q.g,s,(q.type?.64:.96)*(1-e/.6));
+  mark(X,Y,q.k,q.g,s)
  }
- function tail(length,width,bend,color,opacity){
-  const grad=c.createLinearGradient(0,0,length,0);
-  for(const [u,k] of [[0,'f0'],[.26,'b5'],[.58,'5b'],[.83,'21'],[1,'00']])grad.addColorStop(u,color+k);
-  c.globalAlpha=opacity;c.fillStyle=grad;
-  c.beginPath();c.moveTo(0,-width*.17);
-  c.quadraticCurveTo(length*.52,-width*.31,length,bend-width);
-  c.lineTo(length,bend+width);c.quadraticCurveTo(length*.5,width*.48,0,width*.17);
-  c.fill()
+ // Suppress background type immediately behind the letterforms. The
+ // observing frame still moves rigidly underneath the whole silhouette.
+ function contrast(X,Y){
+  const dx=X-x,dy=Y-y,u=dx*co+dy*si,v=dy*co-dx*si;
+  const mask=fade(-157,-70,u)*(1-fade(325,556,u));
+  const mid=max(0,u)/550;
+  return 1-.97*mask*(1-fade(90,162,abs(v-63*mid*mid)))
  }
  function draw(t,p,cy){
   const alpha=1-fade(.006,.156,p);
   if(alpha<=0)return;
   c.save();c.translate(0,cy);
-  c.save();c.translate(x,y);c.rotate(roll);c.scale(size,size);
-  c.globalCompositeOperation='lighter';
-  tail(377,56,65,'#92ccbc',alpha*.135);
-  tail(346,24,49,'#ffebc3',alpha*.12);
-  tail(487,34,-2,'#5594ee',alpha*.13);
-  tail(476,15,0,'#6ed6ff',alpha*.25);
-  tail(458,4,4*sin(.74*time),'#bdf0ff',alpha*.44);
-  for(let j=-2;j<=2;j++){
-   const g=c.createLinearGradient(8,0,465,0);
-   g.addColorStop(0,'#bafffa');g.addColorStop(.39,'#86cfee87');g.addColorStop(1,'#97ccff00');
-   c.beginPath();c.moveTo(0,j*2);
-   c.quadraticCurveTo(202,4*j+4*sin(time*1.73+j),464,11*j+6*sin(time*.9+j));
-   c.globalAlpha=alpha*.44;c.lineWidth=1.38;c.strokeStyle=g;c.stroke()
-  }
-  // The rounded green gas coma encloses a small, diffuse white core.
-  c.globalAlpha=alpha*.77;halo(c,6,0,186,'#22c88a');
-  c.globalAlpha=alpha*.85;halo(c,2,0,99,'#36edba');
-  c.globalAlpha=alpha*.96;halo(c,0,0,38,'#dffff7');dot(0,0,14,26);
-  c.restore();
   // Meet a stationary nameplate at a stable elbow, even on resize.
-  const tx=611,ty=229,angle=Math.atan2(ty-y,tx-x),r=size*63;
+  const tx=611,ty=229,angle=Math.atan2(ty-y,tx-x),r=size*108;
   const dx=cos(angle),dy=sin(angle);
   c.lineWidth=2;c.lineCap='round';c.strokeStyle='#ffe7b1';
   c.globalAlpha=alpha*.73;
@@ -825,7 +873,7 @@ function createComet(){
   dot(638,ty,14,29);
   c.restore()
  }
- return {select,advance,story,shine,draw,pan,vx,vy}
+ return {select,advance,story,shine,draw,pan,vx,vy,contrast}
 }
 
 let progress=0,speed=0,wanted=false,run=0,last=-1,raf=0,clock=0;
@@ -902,9 +950,9 @@ function setState(on){
  if(!on&&progress===1)pair();
  wanted=on;
  const isComet=scene&&scene===cometScene;
- prompt.innerHTML=on?'다시 누르면 별이 흩어집니다':isComet?intro:intro.replace('혜성을 터치해 보세요','밤하늘을 눌러 보세요');
+ prompt.innerHTML=on?'다시 누르면 별이 흩어집니다':isComet?intro:intro.replace('혜성을 눌러 편지 열기','밤하늘을 눌러 보세요');
  touch.setAttribute('aria-pressed',String(on));
- touch.setAttribute('aria-label',on?'별 흩뜨리기':isComet?'엥케 혜성을 터치해 새해 인사 열기':scene?'밤하늘의 별을 모아 새해 인사 열기':'양자리의 별을 모아 새해 인사 열기');
+ touch.setAttribute('aria-label',on?'별 흩뜨리기':isComet?'엥케 혜성을 눌러 새해 편지 열기':scene?'밤하늘의 별을 모아 새해 인사 열기':'양자리의 별을 모아 새해 인사 열기');
  wishes.setAttribute('aria-hidden',String(!on));header.setAttribute('aria-hidden',String(!on));
  label.setAttribute('aria-hidden',String(on));
  if(locator)locator.setAttribute('aria-hidden',String(on));

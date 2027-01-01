@@ -74,20 +74,20 @@ header,#wishes,#label{text-shadow:0 1px 14px #0007}
 #touch[aria-pressed=true] #prompt {font-size:15px}
 main{min-height:max(510px,var(--high))}
 #label{top:8.2%;letter-spacing:.045em;padding-left:.045em;font-size:clamp(24px,3.7vh,38px);text-shadow:0 2px 20px #000b}
-#label span{font:500 clamp(12px,1.68vh,16px)/1.5 var(--sans);letter-spacing:.21em;margin-bottom:.44em;color:#e5c18a;display:flex;justify-content:center;align-items:center;gap:14px}
-#label span::before,#label span::after{content:'';width:29px;height:1px;opacity:.67;background:linear-gradient(90deg,transparent,#ebc788)}
+#label span{font:500 clamp(12px,1.68vh,16px)/1.5 var(--sans);letter-spacing:.21em;margin-bottom:.44em;color:#e5c18a;display:flex;justify-content:center;align-items:center;gap:0px}
+#label span::before,#label span::after{content:'';margin:0 13px;width:29px;height:1px;opacity:.67;background:linear-gradient(90deg,transparent,#ebc788)}
 #label span::after{transform:rotate(180deg)}
 #locator{position:absolute;left:calc(50% + var(--width)*.164);top:calc(40.5% + var(--width)*.229);transform:translateY(-50%);white-space:nowrap;font:500 clamp(15px,4.15vw,20px)/1.5 var(--sans);color:#ffdfa1;letter-spacing:.045em;text-shadow:0 0 9px #050918,0 1px 4px #040a1e;pointer-events:none}
-#story{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);width:100%;padding:0 6px;color:#f6f2ea;font:400 clamp(15.5px,min(4.5vw,2.53vh),21px)/1.7 var(--sans);letter-spacing:-.025em;text-shadow:0 1px 8px #02051c}
+#story{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);width:100%;padding:0 6px;color:#f6f2ea;font:400 clamp(14px,min(4.48vw,2.53vh),21px)/1.7 var(--sans);letter-spacing:-.025em;text-shadow:0 1px 8px #02051c}
 #prompt{top:81.5%}
-@media(max-height:650px){#label{top:6.2%;font-size:21px}#label span{margin-bottom:.22em}#prompt{padding:11px 19px}#story{font-size:15.5px}}
+@media(max-height:650px){#label{top:6.2%;font-size:21px}#label span{margin-bottom:.22em}#prompt{padding:11px 19px}#story{font-size:min(4.48vw,16px)}}
 @media(max-width:340px){#locator{font-size:14px}}
 .year{margin:clamp(6px,1vh,12px) auto 2px;display:table;text-shadow:none}
 .year pre{font:bold clamp(7px,min(2.55vw,calc(var(--high)*.0116)),14px)/.9 'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:0;white-space:pre;text-align:left;margin:0;color:#ffde96;font-variant-ligatures:none}
 @supports(-webkit-background-clip:text){
  .year pre{background:linear-gradient(170deg,#fff6de 14%,#ffe4ab 44%,#edaf53 98%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 }
-.twinkle{margin-right:2px;font:700 11px/.68 monospace;letter-spacing:0;white-space:pre;color:#ffdfa0;text-shadow:0 0 8px #ffb03b9c}
+.twinkle{margin:-3px 6px 0 0;font:600 6px/.81 "SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:0;white-space:pre;color:#ffdfa0;text-shadow:0 0 8px #ffb03b9c}
 #touch:focus-visible #prompt{outline:2px solid #e4c48b;outline-offset:3px}
 #touch:focus-visible .twinkle{outline:none}
 </style>
@@ -112,19 +112,20 @@ main{min-height:max(510px,var(--high))}
 .@@@@@@@@@%    :#%@@%#:   .@@@@@@@@@%      #@*     </pre></div>
   </header>
   <div id="field"></div>
-  <div id="label"><span>2P / ENCKE</span>돌아온 혜성</div>
+  <div id="label"><span>2P / ENCKE</span>밤하늘에서 온 편지</div>
   <div id="locator">엥케 혜성</div>
-  <p id="story">엥케 혜성은 약 3년 4개월마다<br>태양 곁으로 돌아오는 작은 혜성입니다.</p>
+  <p id="story">2027년 1월 말, 저녁 하늘을 지날 엥케 혜성이<br>새해 편지 한 통을 미리 가져왔어요.</p>
   <div id="wishes" aria-live="polite" aria-hidden="true">
     <h1>새해 복 많이 받으세요</h1>
     <p>밤하늘에 별이 하나둘 켜지듯<br>반가운 소식이 자주 찾아오고,<br>늘 건강하고 평안하시길 기원합니다.</p>
     <footer>심윤보 올림</footer>
   </div>
   <button type="button" id="touch" aria-pressed="false">
-    <span id="prompt"><span class="twinkle" aria-hidden="true"> | 
--*-
- | </span>혜성을 터치해 보세요</span>
+    <span id="prompt"><span class="twinkle" aria-hidden="true">.-------.
+|&#92;     /|
+| '._.' |
+|_/___&#92;_|</span>혜성을 눌러 편지 열기</span>
   </button>
   <noscript>2027 정미년, 새해 복 많이 받으세요. 늘 건강하시고 평안하시길 바랍니다. 심윤보 올림</noscript>
 </main>
-<script src="/ko/2027/ram.js?v=scope3"></script></body></html>
+<script src="/ko/2027/ram.js?v=encke4"></script></body></html>
